@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parsimony"
+version = "0.1.0"
+description = "One local optimisation layer for AI coding agents: a minimal-but-correct coding policy, deterministic output compression, repository learning, tool pruning and failure-loop protection."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later AND Apache-2.0 AND MIT" }
+authors = [{ name = "Parsimony contributors" }]
+# Standard library only: no runtime dependencies, by design.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+parsimony = "parsimony.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["parsimony*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.md", "*.json", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

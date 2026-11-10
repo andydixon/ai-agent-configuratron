@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "Exact upstream revisions Parsimony's adapted code was taken from. Update only through docs/UPSTREAM-SYNC.md; never point a build at an unpinned branch.",
+  "upstreams": {
+    "tokeneconomizer": {
+      "url": "https://github.com/microsoft/TokenEconomizer",
+      "branch": "main",
+      "commit": "264e7a7f32f0112a06aa83a97b9c2c4681563968",
+      "commit_date": "2026-11-08T14:09:30-08:00",
+      "version": "0.1.0",
+      "licence": "Apache-2.0",
+      "inspected": "2026-11-10",
+      "version_source": "pyproject.toml",
+      "git_describe": "v0.1.0-154-g264e7a7"
+    },
+    "ponytail": {
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "branch": "main",
+      "commit": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846",
+      "commit_date": "2026-10-29T12:59:31+01:00",
+      "version": "5.3.3",
+      "licence": "MIT",
+      "inspected": "2026-11-10",
+      "version_source": "package.json",
+      "git_describe": "v5.3.3-1-g96608e0"
+    },
+    "token-saver": {
+      "url": "https://github.com/ppgranger/token-saver",
+      "branch": "main",
+      "commit": "bc058577e6e0c6581525f63e3bde963db4229130",
+      "commit_date": "2026-11-05T20:25:06+01:00",
+      "version": "3.0.1",
+      "licence": "Apache-2.0",
+      "inspected": "2026-11-10",
+      "version_source": "src/__init__.py __version__",
+      "git_describe": "v1.3.1-139-gbc05857",
+      "note": "Tags v2.x/v3.x exist but are not ancestors of main as fetched; `git describe` on main reaches v1.3.1. The version recorded is the one main's own source declares."
+    }
+  }
+}
