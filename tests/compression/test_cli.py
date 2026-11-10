@@ -50,7 +50,7 @@ class TestStatsCommand:
         monkeypatch.setenv("PARSIMONY_COMPRESSION_DB_DIR", str(tmp_path))
         rc, stdout, _ = _run_cli("stats")
         assert rc == 0
-        assert "Token-Saver Savings" in stdout
+        assert "Parsimony compression savings" in stdout
 
     def test_stats_json(self, tmp_path, monkeypatch):
         monkeypatch.setenv("PARSIMONY_COMPRESSION_DB_DIR", str(tmp_path))

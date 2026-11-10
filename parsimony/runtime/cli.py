@@ -329,17 +329,17 @@ def _toolprune_show(ctx, unt):
               f"({unt.get('imported_prompts', 0)} prompts), read from the agent's history")
     waiting = [t for t in unt.get("needs_apply") or [] if t in _proposal(ctx, unt)]
     if waiting and ctx.config.toolprune == "auto":
-        print(f"waiting for `toolprune apply`: {', '.join(waiting)} (the evidence for them "
+        print(f"waiting for `tools apply`: {', '.join(waiting)} (the evidence for them "
               f"includes sessions from before the plugin, so `auto` does not write them)")
     pending = [t for t in (unt.get("auto_pending") or {}).get("items") or []
                if t in _proposal(ctx, unt)]
     if pending and ctx.config.toolprune == "auto":
         print(f"pending: written once this repository's sessions have been idle "
               f"{ctx.config.toolprune_quiet_minutes} minutes, so that no conversation you "
-              f"resume re-reads its cached prompt (`toolprune apply` writes it now)")
+              f"resume re-reads its cached prompt (`tools apply` writes it now)")
     kept = denylist.kept_for(ctx.store, ctx.repo.root, host)
     if kept:
-        print(f"kept, as you gave them back (`toolprune apply NAME` removes one again): "
+        print(f"kept, as you gave them back (`tools apply NAME` removes one again): "
               f"{', '.join(kept)}")
     if host == "codex":
         caps = unt.get("capabilities") or {}
@@ -376,17 +376,17 @@ def _toolprune_show(ctx, unt):
     if not unt.get("catalog_source") or unt.get("catalog_source") == "observed":
         if os.path.exists(os.path.join(ctx.root, "hosts", host, "catalog.json")):
             # Recorded, but a repository reads the catalog when its next session is folded.
-            print("note: the catalog `toolprune refresh-catalog` recorded joins this repository's "
+            print("note: the catalog `tools refresh-catalog` recorded joins this repository's "
                   "evidence from its next session.")
         else:
-            print(f"note: without `parsimony --host {host} toolprune refresh-catalog` only "
+            print(f"note: without `parsimony --host {host} tools refresh-catalog` only "
                   + ("deferred and observed" if host == "claude" else "observed")
                   + " tools are known, which leaves the always-loaded tools out of the evidence.")
     return 0
 
 
 def _wait_and_apply(args):
-    """`toolprune apply-pending`, which the fold leaves running, detached: wait until the pending
+    """`tools apply-pending`, which the fold leaves running, detached: wait until the pending
     `auto` deny list can be written without costing a warm prompt cache (`fold.apply_pending`),
     looking again as sessions come and go, then write it. One waiter per repository and agent:
     a second finds the first one's heartbeat fresh and leaves."""
@@ -488,7 +488,7 @@ def cmd_toolprune(args):
         # fold, and a proposal does not ask for them again.
         denylist.set_kept(ctx.store, ctx.repo.root, host, add=removed)
         print(f"removed: {', '.join(removed) or '-'} (from the next session)"
-              + (f"; kept from now on (`toolprune apply {removed[0]}` removes one again)"
+              + (f"; kept from now on (`tools apply {removed[0]}` removes one again)"
                  if removed else ""))
         return 0
     if action == "apply-pending":
@@ -897,6 +897,108 @@ def cmd_doctor(args):
     return 0 if ok else 1
 
 
+def cmd_mode(args):
+    """The coding policy's level. A session switches its own level when the agent receives
+    `/parsimony:mode LEVEL` (the prompt hook does it); this command shows the configured level
+    and, with `default LEVEL`, saves a new one for every repository."""
+    from .. import policy
+    ctx = _ctx(args)
+    words = [w.lower() for w in args.words]
+    if not words:
+        print(f"policy level: {ctx.config.policy} "
+              f"(from {ctx.config.sources.get('policy', 'default')})")
+        return 0
+    persist = words[0] == "default"
+    level = policy.normalise(words[1] if persist and len(words) == 2 else
+                             words[0] if len(words) == 1 else None)
+    if level is None:
+        print(f"expected one of {', '.join(policy.MODES)}, or `default LEVEL`")
+        return 2
+    if not persist:
+        print(f"policy level for this session: {level} (switched by the agent's prompt hook; "
+              f"`parsimony mode default {level}` also makes it the default)")
+        return 0
+    path = os.path.join(ctx.root, "config.json")
+    if _refuse_unwritable(ctx.root):
+        return 1
+    write_config(path, {"policy": level})
+    print(f"default policy level: {level} (saved in {path}; applies from the next session)")
+    return 0
+
+
+def cmd_loops(args):
+    """The failure-loop guard: its settings, this repository's envelope, and its recent
+    redirects and notices."""
+    ctx = _ctx(args)
+    cfg = ctx.config
+    env_tracker = loopguard.load_envelope(ctx.store, cfg.loopguard_aggr, cfg.loopguard_thresholds)
+    events = [e for e in ctx.store.read_lines("events.jsonl")
+              if e.get("kind") in ("nudge", "abort")][-args.limit:]
+    if args.json:
+        print(json.dumps({"loopguard": cfg.loopguard, "judge": cfg.loopguard_judge,
+                          "envelope": env_tracker.envelope, "events": events}, indent=2))
+        return 0
+    env_s = env_tracker.envelope if env_tracker.envelope is not None else "not learned yet"
+    print(f"loop guard: {cfg.loopguard}, judge {cfg.loopguard_judge} "
+          f"({'model calls allowed' if cfg.loopguard_judge == 'on' else 'no model calls'})")
+    print(f"envelope (tool calls in a usual turn): {env_s}")
+    if not events:
+        print("no redirects or notices in this repository")
+    for e in events:
+        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(e.get("at", 0)))
+        what = "redirect" if e["kind"] == "nudge" else "still-stuck notice"
+        print(f"  {when}  {what} after {e.get('tool_calls', '?')} tool calls: "
+              f"{e.get('reason', '')}")
+    return 0
+
+
+def cmd_stats(args):
+    """What Parsimony saved and what it cost: compressed output (all repositories), and this
+    repository's sessions, injected context and loop-guard actions."""
+    from ..compression import stats as cstats
+    ctx = _ctx(args)
+    ledger = accounting.summarize(ctx.store.read_lines("ledger.jsonl"))
+    events = ctx.store.read_lines("events.jsonl")
+    injected = [e for e in events if e.get("kind") == "inject"]
+    here = {"sessions": ledger["sessions"], "overhead_tokens": ledger["overhead_tokens"],
+            "context_injections": len(injected),
+            "context_chars": sum(e.get("chars", 0) for e in injected),
+            "redirects": ledger["nudges"]}
+    if args.json:
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cstats.main(["--json"])
+        try:
+            compression = json.loads(buf.getvalue() or "{}")
+        except ValueError:
+            compression = None
+        print(json.dumps({"repository": here, "compression": compression}, indent=2))
+        return 0
+    print("this repository:")
+    print(f"  {here['sessions']} session(s) folded; plugin overhead "
+          f"{accounting.fmt_tokens(here['overhead_tokens'])} tokens")
+    print(f"  {here['context_injections']} context injection(s), {here['context_chars']:,} "
+          f"chars; {here['redirects']} loop redirect(s)")
+    print("compression (all repositories):")
+    cstats.main([])
+    return 0
+
+
+def cmd_benchmark(args):
+    """Compression measured on the bundled corpus (`--corpus`, the default), or on one command,
+    which is run for real unless `--dry-run`. Model-level comparisons are out of scope here:
+    see docs/BENCHMARKS.md."""
+    if not args.argv or args.argv == ["--corpus"]:
+        from ..compression import audit
+        return audit.main(["--json"] if args.json else [])
+    from ..compression import cli as ccli
+    sys.argv = ["parsimony compression", "benchmark", " ".join(args.argv)] + \
+        (["--format", "json"] if args.json else [])
+    return ccli.main()
+
+
 def cmd_run(args):
     """Run a command and print its compressed output, keeping its exit status. For a host whose
     hooks cannot replace a command's output (Codex and others): the agent runs the command
@@ -947,8 +1049,8 @@ def build_parser():
     p.add_argument("--explain", action="store_true",
                    help="briefly explain current settings and saved state (no model calls)")
     p.set_defaults(fn=cmd_status)
-    add("microskills", "facts").set_defaults(fn=cmd_microskills)
-    p = add("toolprune", "untool")
+    add("learn", "microskills", "facts").set_defaults(fn=cmd_microskills)
+    p = add("tools", "toolprune", "untool")
     p.add_argument("action", nargs="?", default="show",
                    choices=("show", "apply", "restore", "refresh-catalog", "measure",
                             "apply-pending"))
@@ -959,6 +1061,20 @@ def build_parser():
     p.add_argument("pairs", nargs="*")
     p.add_argument("--global", dest="globally", action="store_true")
     p.set_defaults(fn=cmd_config)
+    p = add("mode")
+    p.add_argument("words", nargs="*", metavar="LEVEL", help="LEVEL, or `default LEVEL`")
+    p.set_defaults(fn=cmd_mode)
+    p = add("loops")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--limit", type=int, default=20)
+    p.set_defaults(fn=cmd_loops)
+    p = add("stats")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_stats)
+    p = add("benchmark")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("argv", nargs=argparse.REMAINDER, help="--corpus (default) or a command")
+    p.set_defaults(fn=cmd_benchmark)
     p = add("fold")
     p.add_argument("--session", action="append")
     p.add_argument("--verbose", action="store_true")

@@ -528,8 +528,8 @@ def test_with_propose_unused_tools_are_proposed_but_nothing_changes_until_applie
     open(t, "w").close()
     notice = call(env, {"hook_event_name": "SessionStart", "session_id": "n", "source": "startup",
                         "transcript_path": t, "cwd": repo})["systemMessage"]
-    assert "3 tool(s) went unused" in notice and "/parsimony:toolprune" in notice
-    assert "nothing changes until you run `/parsimony:toolprune apply`" in notice
+    assert "3 tool(s) went unused" in notice and "/parsimony:tools" in notice
+    assert "nothing changes until you run `/parsimony:tools apply`" in notice
 
 
 def test_by_default_unused_tools_are_removed_from_the_next_session_and_it_says_so(
@@ -555,7 +555,7 @@ def test_by_default_unused_tools_are_removed_from_the_next_session_and_it_says_s
                           "source": "startup", "transcript_path": t, "cwd": repo})
     notice = start("n1")["systemMessage"]
     assert "removed 3 tool(s) this repository's sessions never used" in notice
-    assert "`/parsimony:toolprune restore` gives them back" in notice
+    assert "`/parsimony:tools restore` gives them back" in notice
     assert "systemMessage" not in start("n2")                   # said once
 
 
@@ -992,7 +992,7 @@ def test_pi_learns_from_its_own_session_files_and_injects_at_the_next_start(env,
     assert all(s == {} for s in starts[:4])
     ctx = starts[4]["hookSpecificOutput"]["additionalContext"]
     assert "`python -m pytest …` works." in ctx
-    assert "/parsimony microskills" in starts[4]["systemMessage"]  # Pi's own command name
+    assert "/parsimony learn" in starts[4]["systemMessage"]  # Pi's own command name
     rec = store_for(env, repo, "pi").read_lines("ledger.jsonl")[0]
     assert rec["requests"] == 3 and rec["priced_by"] == "model"
 
@@ -1058,7 +1058,7 @@ def test_copilot_learns_from_its_own_logs_and_injects_at_top_level(env, repo, tm
     # Copilot never shows systemMessage; its TUI shows a progress line printed first
     assert "systemMessage" not in starts[4]
     (notice,) = starts[4]["progress"]
-    assert "learned fact" in notice and "/parsimony:microskills" in notice
+    assert "learned fact" in notice and "/parsimony:learn" in notice
     st = store_for(env, repo, "copilot")
     rec = st.read_lines("ledger.jsonl")[0]
     assert rec["host"] == "copilot" and rec["requests"] == 4 and rec["priced_by"] == "model"
@@ -1144,7 +1144,7 @@ def test_copilot_proposes_only_whole_unused_mcp_servers(env, repo, tmp_path, mon
                                                    "unused_sessions": 5, "unused_prompts": 10}
     assert not os.path.exists(denylist.settings_path(repo, "copilot"))
     (notice,) = copilot_session(env, repo, tmp_path, "n", [], monkeypatch)["progress"]
-    assert "1 MCP server(s) went unused" in notice and "/parsimony:toolprune" in notice
+    assert "1 MCP server(s) went unused" in notice and "/parsimony:tools" in notice
 
 
 def test_two_copilot_sessions_of_five_prompts_are_enough_to_propose_a_server(
@@ -1171,7 +1171,7 @@ def test_by_default_copilot_turns_off_the_unused_server_and_says_so(env, repo, t
     settings = json.load(open(denylist.settings_path(repo, "copilot")))
     assert settings["disabledMcpServers"] == ["github-mcp-server"]
     (notice,) = copilot_session(env, repo, tmp_path, "n", [], monkeypatch)["progress"]
-    assert "removed 1 MCP server(s)" in notice and "toolprune restore" in notice
+    assert "removed 1 MCP server(s)" in notice and "tools restore" in notice
 
 
 def test_a_server_whose_tool_was_used_once_is_never_proposed(env, repo, tmp_path, monkeypatch):
@@ -1368,7 +1368,7 @@ def test_by_default_codex_writes_the_unused_capabilities_off_and_says_so(env, re
     text = open(denylist.settings_path(repo, "codex")).read()
     assert "include_collaboration_mode_instructions = false" in text and "goals = false" in text
     notice = _codex_start(env, repo, tmp_path, "next")["systemMessage"]
-    assert "removed 2 capability(s)" in notice and "toolprune restore" in notice
+    assert "removed 2 capability(s)" in notice and "tools restore" in notice
 
 
 def test_a_committed_codex_config_keeps_the_default_a_proposal_and_says_why(tmp_path, env,

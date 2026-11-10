@@ -1,0 +1,14 @@
+{
+  "name": "parsimony",
+  "owner": {
+    "name": "Parsimony contributors"
+  },
+  "description": "Parsimony: Cut token, compute and tool waste in coding agents without trading away correctness, security or your permission controls.",
+  "plugins": [
+    {
+      "name": "parsimony",
+      "source": "./plugin",
+      "description": "Cut token, compute and tool waste in coding agents without trading away correctness, security or your permission controls. A coding policy for the smallest complete change, compression of noisy command output, repository facts learned locally, tool-pruning proposals and a failure-loop guard."
+    }
+  ]
+}

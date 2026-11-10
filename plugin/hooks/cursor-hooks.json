@@ -2,22 +2,34 @@
   "version": 1,
   "hooks": {
     "sessionStart": [
-      { "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor" }
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor"
+      }
     ],
     "beforeSubmitPrompt": [
-      { "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor" }
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor"
+      }
     ],
     "postToolUse": [
-      { "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor" }
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor"
+      }
     ],
     "postToolUseFailure": [
-      { "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor" }
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor"
+      }
     ],
     "stop": [
-      { "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor" }
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor"
+      }
     ],
     "sessionEnd": [
-      { "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor" }
+      {
+        "command": "\"${CURSOR_PLUGIN_ROOT}/scripts/parsimony-hook\" --host cursor"
+      }
     ]
   }
 }

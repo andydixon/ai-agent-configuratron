@@ -11,7 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Display token-saver savings statistics.
+"""Display Parsimony compression savings statistics.
 
 Usage:
     python3 stats.py              # Human-readable summary
@@ -129,7 +129,7 @@ def _impact_bar(value: float, max_value: float, width: int = 10) -> str:
 def _print_header():
     """Print the heading for the lifetime savings report."""
     print()
-    print(f"  {BOLD_GREEN}Token-Saver Savings (Lifetime){RESET}")
+    print(f"  {BOLD_GREEN}Parsimony compression savings (Lifetime){RESET}")
     print(f"  {BOLD_YELLOW}{'═' * WIDTH}{RESET}")
 
 
@@ -278,7 +278,7 @@ def main(argv: list[str] | None = None) -> None:
     # --- Human-readable output ---
     if lifetime["commands"] == 0:
         print()
-        print(f"  {BOLD_GREEN}Token-Saver Savings{RESET}")
+        print(f"  {BOLD_GREEN}Parsimony compression savings{RESET}")
         print(f"  {BOLD_YELLOW}{'═' * WIDTH}{RESET}")
         print()
         print("  No compressions recorded yet.")

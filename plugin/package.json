@@ -2,21 +2,25 @@
   "name": "parsimony",
   "version": "0.1.0",
   "private": true,
-  "description": "Parsimony for Pi: micro-skills (short repository facts learned from earlier sessions) injected at session start, and a guard that redirects a turn stuck in a failing loop.",
+  "description": "Parsimony for Pi: Cut token, compute and tool waste in coding agents without trading away correctness, security or your permission controls.",
   "keywords": [
     "pi-package",
-    "cost",
     "tokens",
-    "context"
+    "cost",
+    "context",
+    "compression",
+    "coding-policy",
+    "hooks",
+    "tool-pruning",
+    "failure-loops"
   ],
-  "license": "Apache-2.0",
-  "repository": "https://github.com/microsoft/Parsimony",
+  "license": "AGPL-3.0-or-later AND Apache-2.0 AND MIT",
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
   "pi": {
     "extensions": [
       "./pi/parsimony.ts"
     ]
-  },
-  "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
   }
 }

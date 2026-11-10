@@ -148,7 +148,7 @@ class LiveController:
                     outputs.append(self.host.notice(
                         f"Parsimony: added {n_facts} learned fact(s) about "
                         f"{self.ctx.repo.label} to this session's context "
-                        f"(review with `{self._cmd('microskills')}`)."))
+                        f"(review with `{self._cmd('learn')}`)."))
                     seen["injection"] = digest
 
         warnings = [w for w in self.cfg.warnings if "acts as nudge" not in w]
@@ -230,7 +230,7 @@ class LiveController:
         checkout's sessions (from this one on), and a proposal still waiting -- under `propose`,
         or when `auto` could not write the settings file."""
         out = []
-        cmd, unit = self._cmd("toolprune"), denylist.unit(self.host.name)
+        cmd, unit = self._cmd("tools"), denylist.unit(self.host.name)
         unt = self.store.read("untool.json") or {}
         root = self.ctx.repo.root
         mine = sorted(denylist.applied_for(self.store, root, self.host.name))

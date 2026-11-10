@@ -59,7 +59,8 @@ def test_hook_files_run_the_launcher_on_every_event(name, host):
     doc = _json(PLUGIN, "hooks", name)
     # no PreToolUse: the plugin never blocks a call. Claude Code and Copilot report a failed
     # tool in an event of its own, which the guard must see too.
-    want = EVENTS | ({"PostToolUseFailure"} if host in (None, "copilot") else set())
+    want = EVENTS | ({"PostToolUseFailure"} if host in (None, "copilot") else set()) \
+        | ({"SubagentStart"} if host in (None, "codex") else set())
     assert set(doc["hooks"]) == want
     launcher = os.path.join(PLUGIN, "scripts", "parsimony-hook")
     assert os.access(launcher, os.X_OK)
@@ -106,7 +107,7 @@ def test_codex_windows_command_runs_the_hook_as_either_shell_passes_it(tmp_path,
     p = subprocess.run([sys.executable] + argv[1:], input=json.dumps(payload),
                        capture_output=True, text=True, timeout=60,
                        env=_hook_env(tmp_path, PLUGIN_ROOT=PLUGIN))
-    assert p.returncode == 0 and json.loads(p.stdout) == {}, p.stderr[-1000:]
+    assert p.returncode == 0 and _ran(p.stdout), p.stderr[-1000:]
     assert list((tmp_path / "home" / "repos").glob("*/codex/sessions/s.json"))   # it ran
     assert not os.path.exists(tmp_path / "home" / "errors.log")
 
@@ -122,6 +123,12 @@ def test_no_bin_directory():
     """Files in a plugin's bin/ go on the Bash tool's PATH, and claude.ai will not install a
     plugin that has one; the launchers live in scripts/."""
     assert not os.path.exists(os.path.join(PLUGIN, "bin"))
+
+
+def _ran(stdout):
+    """A SessionStart answer from a hook that ran: Parsimony's coding policy (on by default)."""
+    out = json.loads(stdout)
+    return "PARSIMONY POLICY ACTIVE" in out["hookSpecificOutput"]["additionalContext"]
 
 
 def _run_hook(launcher, payload, env):
@@ -149,7 +156,7 @@ def test_the_launcher_runs_the_dispatcher_from_the_checkout(tmp_path):
     code, out, _ = _run_hook(os.path.join(PLUGIN, "scripts", "parsimony-hook"),
                              {"hook_event_name": "SessionStart", "session_id": "s",
                               "cwd": str(work), "source": "startup"}, _hook_env(tmp_path))
-    assert code == 0 and json.loads(out) == {}
+    assert code == 0 and _ran(out)
     assert os.path.isdir(tmp_path / "home" / "repos")      # it ran, and recorded the session
 
 
@@ -172,7 +179,7 @@ def test_on_windows_the_launcher_prefers_python_outside_windowsapps(tmp_path):
                               "cwd": str(work), "source": "startup"},
                              _hook_env(tmp_path, OS="Windows_NT",
                                        PATH=f"{winapps}:{pybin}:{os.environ.get('PATH', '')}"))
-    assert code == 0 and json.loads(out) == {}
+    assert code == 0 and _ran(out)
     assert os.path.isdir(tmp_path / "home" / "repos")
     assert not (tmp_path / "alias_called").exists()
 
@@ -218,7 +225,11 @@ def test_the_bundle_runs_without_a_checkout(tmp_path):
     subprocess.run([sys.executable, os.path.join(REPO, "scripts", "build_plugin.py"),
                     "--out", str(out)], check=True, capture_output=True)
     bundle = out / "parsimony"
-    assert (bundle / "lib" / "parsimony" / "plugin" / "hook.py").exists()
+    assert (bundle / "lib" / "parsimony" / "runtime" / "hook.py").exists()
+    assert (bundle / "lib" / "parsimony" / "policy" / "POLICY.md").exists()
+    assert (bundle / "lib" / "parsimony" / "compression" / "processors").is_dir()
+    assert (bundle / "skills" / "parsimony" / "SKILL.md").exists()
+    assert (bundle / "LICENSES").is_dir()
     assert not (bundle / "lib" / "te_live").exists()
     assert (bundle / ".github" / "plugin" / "plugin.json").exists()
     assert (bundle / "hooks" / "copilot-hooks.json").exists()
@@ -238,7 +249,7 @@ def test_the_bundle_runs_without_a_checkout(tmp_path):
                                      {"hook_event_name": "SessionStart", "session_id": "s",
                                       "cwd": str(work), "source": "startup"},
                                      _hook_env(tmp_path, PYTHONNOUSERSITE="1"))
-    assert code == 0 and json.loads(stdout) == {}, stderr
+    assert code == 0 and _ran(stdout), stderr
     sys.path.insert(0, str(bundle / "scripts"))
     try:
         import importlib
@@ -290,7 +301,7 @@ def test_the_mechanisms_never_import_the_plugin_runtime():
                 # `from ..plugin import x` inside a subpackage, `from .plugin` at the top level
                 parts = mod.split(".")
                 reaches_top = level == depth + 1
-                assert not (reaches_top and parts[0] == "plugin"), f"{path} imports .{mod}"
+                assert not (reaches_top and parts[0] == "runtime"), f"{path} imports .{mod}"
     probe = ("import sys, parsimony, parsimony.domain, parsimony.stage\n"
              + "".join(f"import parsimony.{m}\n" for m in MECHANISMS)
              + "print(sorted(m for m in sys.modules if m.startswith('parsimony.runtime') "
@@ -306,7 +317,7 @@ def test_the_plugin_ships_and_loads_no_benchmark_code():
     shipped = os.path.join(REPO, "parsimony")       # what lib/ links (below)
     assert sorted(n for n in os.listdir(shipped)
                   if os.path.isdir(os.path.join(shipped, n)) and n != "__pycache__") == sorted(
-        MECHANISMS + ("plugin",))
+        MECHANISMS + ("runtime", "policy", "compression"))
     for gone in ("adapters", "mechanisms", "vendor", "facade.py", "workloads.py", "runner.py",
                  "arms.py", "baselines"):
         assert not os.path.exists(os.path.join(shipped, gone)), gone
@@ -413,12 +424,12 @@ def test_the_plugin_carries_the_core_as_symlinks_an_install_copy_follows(tmp_pat
     assert os.path.islink(link)
     # Windows reports the target with its own separator
     assert os.readlink(link).replace(os.sep, "/") == "../../parsimony"
-    assert os.path.isfile(os.path.join(link, "plugin", "hook.py"))
+    assert os.path.isfile(os.path.join(link, "runtime", "hook.py"))
     # What an install does: copy the directory, following links. The copy runs on its own.
     copy = str(tmp_path / "cache" / "parsimony" / "0.1.0")
     shutil.copytree(PLUGIN, copy, symlinks=False,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    out = subprocess.run(SH + [os.path.join(copy, "scripts", "te"), "doctor"], capture_output=True,
+    out = subprocess.run(SH + [os.path.join(copy, "scripts", "parsimony"), "doctor"], capture_output=True,
                          text=True, env=dict(os.environ, PARSIMONY_HOME=str(tmp_path / "h")),
                          timeout=60)
     assert out.returncode == 0 and "python" in out.stdout, out.stderr[-500:]
@@ -441,7 +452,7 @@ def test_a_codex_install_copy_finds_the_core_in_the_marketplace_it_came_from(tmp
         (home / "config.toml").write_text(
             'check_for_update_on_startup = false\n\n[marketplaces.parsimony]\n'
             f'source_type = "local"\nsource = {value}\n')
-        return subprocess.run(SH + [str(copy / "scripts" / "te"), "doctor"], capture_output=True,
+        return subprocess.run(SH + [str(copy / "scripts" / "parsimony"), "doctor"], capture_output=True,
                               text=True, timeout=60, cwd=str(tmp_path),
                               env=dict(os.environ, PARSIMONY_HOME=str(tmp_path / "h"),
                                        PARSIMONY_CORE_PATH="", PYTHONPATH=""))
@@ -505,7 +516,7 @@ def test_a_claude_install_copy_without_symlinks_finds_the_core_in_its_marketplac
         (home / "plugins" / "known_marketplaces.json").write_text(json.dumps(
             {"parsimony": {"source": {"source": "directory", "path": path},
                                  "installLocation": path}}))
-        return subprocess.run(SH + [str(copy / "scripts" / "te"), "doctor"], capture_output=True,
+        return subprocess.run(SH + [str(copy / "scripts" / "parsimony"), "doctor"], capture_output=True,
                               text=True, timeout=60, cwd=str(tmp_path),
                               env=dict(os.environ, PARSIMONY_HOME=str(tmp_path / "h"),
                                        PARSIMONY_CORE_PATH="", PYTHONPATH=""))
@@ -515,46 +526,57 @@ def test_a_claude_install_copy_without_symlinks_finds_the_core_in_its_marketplac
     assert out.returncode == 1 and "core package was not found" in out.stderr
 
 
-def test_codex_gets_its_commands_as_plugin_skills_and_no_one_else_does():
-    """Codex has no plugin slash commands; its plugins carry skills. Ours live outside `skills/`,
-    which Claude Code and Copilot would load beside their slash commands. Codex lists a plugin's
-    skills under the plugin's name (0.163.0), so `status` is `$parsimony:status`, as the
-    slash command is `/parsimony:status`; each description names Parsimony, which is
-    what a request in plain words, or a Codex that lists the bare name, matches on."""
+def test_codex_gets_its_commands_and_skills_as_plugin_skills():
+    """Codex has no plugin slash commands; its plugins carry skills, from one folder that the
+    Codex manifest names. It gets a skill per command and copies of the shared skills, which
+    Claude Code and Copilot read from `skills/` beside their slash commands. Codex lists a
+    plugin's skills under the plugin's name, so `status` is `$parsimony:status`."""
     from parsimony.runtime import cli
+    sys.path.insert(0, os.path.join(REPO, "scripts"))
+    try:
+        import generate_plugin
+    finally:
+        sys.path.pop(0)
     manifest = _json(PLUGIN, ".codex-plugin", "plugin.json")
     assert manifest["skills"] == "./codex-skills"
-    assert not os.path.exists(os.path.join(PLUGIN, "skills"))
     root = os.path.join(PLUGIN, "codex-skills")
+    shared = sorted(os.listdir(os.path.join(PLUGIN, "skills")))
+    assert {"parsimony", "review", "audit", "debt"} <= set(shared)
+    assert sorted(os.listdir(root)) == sorted(set(generate_plugin.COMMANDS) | set(shared))
     subcommands = set(cli.build_parser()._subparsers._group_actions[0].choices)
-    names = sorted(os.listdir(root))
-    assert names == ["config", "microskills", "repos", "status", "toolprune"]
-    for name in names:
+    for name in generate_plugin.COMMANDS:
+        assert name in subcommands, name
         text = open(os.path.join(root, name, "SKILL.md"), encoding="utf-8").read()
         assert text.startswith(f'---\nname: "{name}"\ndescription: >\n')
-        assert "Parsimony" in text.split("\n")[3]
         cmd = re.search(r'bin/parsimony" --host codex --cwd "\$\(pwd\)" (\w+)', text)
-        assert cmd and cmd.group(1) in subcommands and cmd.group(1) == name
+        assert cmd and cmd.group(1) == name
+        slash = open(os.path.join(PLUGIN, "slash-commands", f"{name}.md"),
+                     encoding="utf-8").read()
+        assert re.search(r'"\$cli" --cwd "\$\(pwd\)" (\w+)', slash).group(1) == name
+    for name in shared:
+        assert open(os.path.join(root, name, "SKILL.md"), encoding="utf-8").read() == \
+            open(os.path.join(PLUGIN, "skills", name, "SKILL.md"), encoding="utf-8").read()
+
+
+def test_the_generated_files_are_up_to_date():
+    out = subprocess.run([sys.executable, os.path.join(REPO, "scripts", "generate_plugin.py"),
+                          "--check"], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stdout + out.stderr
 
 
 def test_the_commands_keep_their_earlier_names(tmp_path, monkeypatch, capsys):
-    """`parsimony facts` / `parsimony untool` and `/parsimony:facts` / `:untool` were the names before
-    the mechanisms were renamed; they run exactly what `microskills` / `toolprune` run."""
+    """`learn` and `tools` were TokenEconomizer's `microskills` (`facts`) and `toolprune`
+    (`untool`); the old names run exactly the same command."""
     from parsimony.runtime import cli
     monkeypatch.setenv("PARSIMONY_HOME", str(tmp_path / "home"))
     work = tmp_path / "work"
     work.mkdir()
-    for new, old in (("microskills", "facts"), ("toolprune", "untool")):
+    for names in (("learn", "microskills", "facts"), ("tools", "toolprune", "untool")):
         outs = []
-        for name in (new, old):
+        for name in names:
             assert cli.main(["--cwd", str(work), "--host", "claude", name]) == 0
             outs.append(capsys.readouterr().out)
-        assert outs[0] == outs[1] and outs[0]
-        body = {}
-        for name in (new, old):
-            text = open(os.path.join(PLUGIN, "slash-commands", f"{name}.md"), encoding="utf-8").read()
-            body[name] = re.search(r'"\$te" --cwd "\$\(pwd\)" (\w+)', text).group(1)
-        assert body[new] == body[old] == new
+        assert outs[0] and all(o == outs[0] for o in outs)
 
 
 def test_toolprune_note_after_refresh_catalog(tmp_path, monkeypatch, capsys):
@@ -566,7 +588,7 @@ def test_toolprune_note_after_refresh_catalog(tmp_path, monkeypatch, capsys):
     work = tmp_path / "work"
     work.mkdir()
     assert cli.main(["--cwd", str(work), "--host", "claude", "toolprune"]) == 0
-    assert "without `parsimony --host claude toolprune refresh-catalog`" in capsys.readouterr().out
+    assert "without `parsimony --host claude tools refresh-catalog`" in capsys.readouterr().out
     (home / "hosts" / "claude").mkdir(parents=True)
     (home / "hosts" / "claude" / "catalog.json").write_text("{}", encoding="utf-8")
     assert cli.main(["--cwd", str(work), "--host", "claude", "toolprune"]) == 0

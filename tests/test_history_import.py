@@ -590,12 +590,12 @@ def test_the_next_live_fold_under_auto_holds_nothing_that_rests_on_history(
     assert not os.path.exists(denylist.settings_path(repo))
     notice = start_hook(env, repo, "second", tmp_path)["systemMessage"]
     assert "3 tool(s) went unused" in notice and "counting sessions from before" in notice
-    assert "nothing changes until you run `/parsimony:toolprune apply`" in notice
+    assert "nothing changes until you run `/parsimony:tools apply`" in notice
 
     for k, v in env.items():
         monkeypatch.setenv(k, v)
     cli.main(["--cwd", repo, "--host", "claude", "toolprune", "show"])
-    assert "waiting for `toolprune apply`" in capsys.readouterr().out
+    assert "waiting for `tools apply`" in capsys.readouterr().out
 
     # The plugin's own sessions, enough evidence alone: `auto` writes the list as before.
     for i in range(1, 6):

@@ -1,5 +1,5 @@
 {
-  "description": "Parsimony: inject learned repo facts at session start, guard prompt-turns against failing loops, and fold each finished session into what is learned.",
+  "description": "Parsimony: the coding policy, learned facts, output compression and the failure-loop guard.",
   "hooks": {
     "SessionStart": [
       {
@@ -19,6 +19,17 @@
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/parsimony-hook\"",
             "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/parsimony-hook\"",
+            "timeout": 10
           }
         ]
       }

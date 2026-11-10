@@ -1,18 +1,18 @@
 {
   "name": "parsimony",
   "version": "0.1.0",
-  "description": "Experience-driven black-box cost control for coding agents: micro-skills (short repository facts learned from earlier sessions) injected at session start, tool pruning that turns off MCP servers a repository's sessions never use (one command gives them back), and a guard that redirects a turn stuck in a failing loop.",
+  "description": "Cut token, compute and tool waste in coding agents without trading away correctness, security or your permission controls. A coding policy for the smallest complete change, compression of noisy command output, repository facts learned locally, tool-pruning proposals and a failure-loop guard.",
   "author": {
-    "name": "Parsimony authors"
+    "name": "Parsimony contributors"
   },
-  "repository": "https://github.com/microsoft/Parsimony",
-  "license": "Apache-2.0",
+  "license": "AGPL-3.0-or-later AND Apache-2.0 AND MIT",
   "keywords": [
-    "cost",
     "tokens",
+    "cost",
     "context",
+    "compression",
+    "coding-policy",
     "hooks",
-    "micro-skills",
     "tool-pruning",
     "failure-loops"
   ],

@@ -1,9 +1,20 @@
 {
   "name": "parsimony",
   "version": "0.1.0",
-  "description": "Learn repository facts and redirect coding-agent turns that appear stuck.",
+  "description": "Cut token, compute and tool waste in coding agents without trading away correctness, security or your permission controls. A coding policy for the smallest complete change, compression of noisy command output, repository facts learned locally, tool-pruning proposals and a failure-loop guard.",
   "author": {
-    "name": "Parsimony authors"
+    "name": "Parsimony contributors"
   },
+  "license": "AGPL-3.0-or-later AND Apache-2.0 AND MIT",
+  "keywords": [
+    "tokens",
+    "cost",
+    "context",
+    "compression",
+    "coding-policy",
+    "hooks",
+    "tool-pruning",
+    "failure-loops"
+  ],
   "hooks": "./hooks/cursor-hooks.json"
 }
