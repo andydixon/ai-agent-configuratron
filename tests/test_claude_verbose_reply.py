@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_claude_verbose_reply.py; see docs/SOURCES_AND_LICENCES.md.
 """Claude Code with `"verbose": true` in the person's settings (#131).
 
 `claude -p --output-format json` then prints the whole event list instead of one result object.

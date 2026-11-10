@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/accounting.py; see docs/SOURCES_AND_LICENCES.md.
 """The session ledger: what each session cost, on the experiments' basis, and what the plugin
 itself spent.
 

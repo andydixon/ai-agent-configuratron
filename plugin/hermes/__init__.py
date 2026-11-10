@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) plugin/hermes/__init__.py; see docs/SOURCES_AND_LICENCES.md.
 """Parsimony for Hermes Agent (NousResearch/hermes-agent).
 
 Hermes's plugins are Python functions on its hooks, in the gateway process that runs every

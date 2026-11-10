@@ -9,6 +9,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) tests/test_engine_redaction.py; see docs/SOURCES_AND_LICENCES.md.
 
 """Keep redaction through critical-line recovery, chains, and fallbacks."""
 

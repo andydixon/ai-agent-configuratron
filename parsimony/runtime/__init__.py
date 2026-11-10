@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/__init__.py; see docs/SOURCES_AND_LICENCES.md.
 """The plugin runtime: the three mechanisms inside a person's own sessions, through the hooks
 each agent already exposes.
 

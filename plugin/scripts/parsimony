@@ -1,6 +1,7 @@
 #!/bin/sh
 # Parsimony command line (`parsimony status`, `parsimony toolprune show`, `parsimony config`, ...).
 # Windows (Git Bash): see parsimony-hook for the backslashes in $0 and the Microsoft Store alias.
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) plugin/scripts/te; see docs/SOURCES_AND_LICENCES.md.
 self=$0
 if [ "${OS:-}" = Windows_NT ]; then
   case $self in *\\*) self=$(printf '%s' "$self" | tr '\\' '/') ;; esac

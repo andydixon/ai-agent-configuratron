@@ -9,10 +9,11 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) src/diffstat.py; see docs/SOURCES_AND_LICENCES.md.
 
 """Structured diff summary between original and compressed output.
 
-Used by ``token-saver benchmark`` and wrap.py ``--dry-run`` to show *what*
+Used by ``parsimony benchmark`` and wrap.py ``--dry-run`` to show *what*
 compression removed, not just the headline ratio.  Works purely from the
 before/after strings (no per-processor instrumentation), so it stays accurate
 for every processor without coupling to their internals.

@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_antigravity.py; see docs/SOURCES_AND_LICENCES.md.
 """Antigravity CLI (`agy`) host adapter: one hook call -> several controller events, the transcript
 reader, the trace and usage readers, the side call, and the plugin's packaging.
 

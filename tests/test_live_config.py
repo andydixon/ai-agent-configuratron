@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_live_config.py; see docs/SOURCES_AND_LICENCES.md.
 """Settings a person controls: each mechanism on or off, and its hyperparameters by hand.
 
 Every setting is read on each hook call, so these drive real hook calls (`tests.test_live_hooks`)

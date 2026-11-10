@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_loopguard_productive_turns.py; see docs/SOURCES_AND_LICENCES.md.
 """A long, productive turn is not a loop (#128): what the loop guard reads as a failure, an edit
 and a verification, on the commands that report's turn ran."""
 import pytest

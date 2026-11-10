@@ -9,6 +9,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) src/quality_cli.py; see docs/SOURCES_AND_LICENCES.md.
 
 """CLI adapters for stdin compression and offline quality-contract replay."""
 
@@ -136,7 +137,7 @@ def cmd_replay(args: argparse.Namespace) -> None:
     if args.format == "json":
         print(json.dumps(report))
     else:
-        print("Token-Saver Quality Replay")
+        print("Parsimony compression quality replay")
         print("Token counts are estimates, not model-tokenizer counts.")
         for case in report["cases"]:
             status = "PASS" if case["passed"] else "FAIL"

@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_codex_cli.py; see docs/SOURCES_AND_LICENCES.md.
 """The plugin installed and run by a real Codex CLI: CI's `codex` job (`PARSIMONY_CODEX_E2E=1`).
 
 Codex installs a COPY of plugin/ without the package (its `lib` link is dropped, or on a Windows

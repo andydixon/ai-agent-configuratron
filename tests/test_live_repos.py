@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_live_repos.py; see docs/SOURCES_AND_LICENCES.md.
 """Which repository a session's state belongs to: what counts as a checkout, one key per
 repository, session pins, carrying state over from the keys 0.1.0 used, per-checkout deny lists,
 and `parsimony repos`.

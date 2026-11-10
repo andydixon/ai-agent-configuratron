@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/fold.py; see docs/SOURCES_AND_LICENCES.md.
 """Folding a finished session into what the plugin knows about its repository.
 
 It runs the mechanisms' own classes over the finished session: `PrefixStage` learns and renders

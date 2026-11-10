@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/adapter.py; see docs/SOURCES_AND_LICENCES.md.
 """`LiveAdapter`: the DomainAdapter for a real repository in a real session.
 
 The mechanisms read their domain only through a DomainAdapter (`parsimony.domain`), so running

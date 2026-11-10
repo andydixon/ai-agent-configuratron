@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_store_windows_replace.py; see docs/SOURCES_AND_LICENCES.md.
 """On Windows `os.replace` and `open` raise PermissionError while another process holds or is
 replacing the file; `Store.write` and `Store.read` retry briefly there, and only there, so a state
 write is not lost and a blocked read is not taken for a missing document."""

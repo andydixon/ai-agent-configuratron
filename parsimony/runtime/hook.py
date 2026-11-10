@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/hook.py; see docs/SOURCES_AND_LICENCES.md.
 """The entry point every plugin hook executes: hook JSON on stdin, hook JSON on stdout.
 
     python -m parsimony.runtime.hook [--host antigravity|claude|codex|copilot|cursor|grok|hermes|

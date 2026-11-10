@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/context.py; see docs/SOURCES_AND_LICENCES.md.
 """`LiveContext`: everything one hook call or CLI command needs about where it is running."""
 import os
 import subprocess

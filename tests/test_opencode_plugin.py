@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_opencode_plugin.py; see docs/SOURCES_AND_LICENCES.md.
 """The opencode plugin under opencode's own runtime: CI's `opencode` job (`PARSIMONY_OPENCODE_E2E=1`).
 
 opencode 2.x runs plugins in its background service, which on Windows has no console of its own,

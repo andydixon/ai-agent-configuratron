@@ -32,7 +32,7 @@ A short running record of stages and blockers. Detailed design lives in `docs/AR
 6. [x] Loop guard: judge opt-in, compression never hides an error from it.
 7. [x] Host packaging generated from one manifest; Claude Code and Codex first.
 8. [x] Unified CLI, stats, doctor, benchmark, installer.
-9. [ ] Upstream maintenance documents and update prompt.
+9. [x] Upstream maintenance documents and update prompt.
 10. [ ] Hardening, threat model, full verification, benchmarks.
 
 ## Blockers and open questions

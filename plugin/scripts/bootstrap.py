@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) plugin/scripts/te_bootstrap.py; see docs/SOURCES_AND_LICENCES.md.
 """Locate the `parsimony` package and run the hook dispatcher (`hook`) or the command line
 (`cli`), both in `parsimony.plugin`.
 

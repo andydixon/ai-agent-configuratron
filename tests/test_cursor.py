@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_cursor.py; see docs/SOURCES_AND_LICENCES.md.
 """Cursor hook adapter: published payloads, private event capture and trace reconstruction."""
 import json
 import os

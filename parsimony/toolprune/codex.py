@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/toolprune/codex.py; see docs/SOURCES_AND_LICENCES.md.
 """`CodexUntoolProfile`: tool pruning on Codex, where the unit is a capability package.
 
 Codex ships a broad default surface (collaboration sub-agents, web, skills, image/media,

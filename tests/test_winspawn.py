@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_winspawn.py; see docs/SOURCES_AND_LICENCES.md.
 """Windows' detached spawn: `te` runs with a hidden console, and the WMI runner with no window.
 
 `DETACHED_PROCESS` looks harmless here and is what opened a visible console window for every git

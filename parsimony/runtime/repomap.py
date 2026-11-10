@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/repomap.py; see docs/SOURCES_AND_LICENCES.md.
 """The repository map: aider's ranked map of a repository's key files and symbols, in context.
 
 Opt-in (`repomap=on`). A map of the files and signatures that matter most gives the agent its

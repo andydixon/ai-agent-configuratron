@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_envfacts_args.py; see docs/SOURCES_AND_LICENCES.md.
 """Facts about HOW a command is called: the shape of the test labels the runner takes, and an
 environment variable the code asks for. Both are learned LLM-free from a failure followed, in
 the same task, by the run that worked."""

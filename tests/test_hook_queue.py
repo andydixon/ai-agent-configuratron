@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_hook_queue.py; see docs/SOURCES_AND_LICENCES.md.
 """One session's hooks run one at a time (`plugin/hookqueue.py`).
 
 The first test is the report in #142: real hook processes started together, against a throwaway

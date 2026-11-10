@@ -10,6 +10,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) scripts/wrap.py; see docs/SOURCES_AND_LICENCES.md.
 
 """Wrapper CLI: executes a command and compresses its output.
 

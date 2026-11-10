@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Adapted from TokenEconomizer (Apache-2.0), scripts/build_plugin.py: renamed, and the bundle
 # also carries the licences of everything it contains.
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) scripts/build_plugin.py; see docs/SOURCES_AND_LICENCES.md.
 """Assemble a self-contained Parsimony plugin bundle and a marketplace around it.
 
     python scripts/build_plugin.py [--out dist/marketplace] [--zip]

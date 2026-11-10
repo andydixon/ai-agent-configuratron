@@ -1,3 +1,4 @@
+// Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) plugin/pi/tokeneconomizer.ts; see docs/SOURCES_AND_LICENCES.md.
 /**
  * Parsimony for Pi (earendil-works/pi).
  *

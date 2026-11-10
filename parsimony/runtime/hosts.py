@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/hosts.py; see docs/SOURCES_AND_LICENCES.md.
 """Host adapters: one per coding agent whose hooks the live controller runs under.
 
 Claude Code and Codex speak the same hook contract -- JSON on stdin with `session_id`,

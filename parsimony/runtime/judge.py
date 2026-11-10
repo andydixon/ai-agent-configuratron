@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/judge.py; see docs/SOURCES_AND_LICENCES.md.
 """The loop guard's judge, off the hook's critical path.
 
 With the guard on, its gate asks an LLM whether a turn is stuck and, when it is, has a second

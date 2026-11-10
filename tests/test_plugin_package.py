@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_plugin_package.py; see docs/SOURCES_AND_LICENCES.md.
 """The installable plugin: manifests, hook files, launchers, and the self-contained bundle.
 
 These pin the packaging facts a host relies on and a refactor could silently break: every hook

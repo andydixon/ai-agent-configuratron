@@ -9,12 +9,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) src/__init__.py; see docs/SOURCES_AND_LICENCES.md.
 
 """Package version and platform-specific runtime data locations."""
 
+import logging
 import os
 
 __version__ = "3.0.1"
+
+
+# A library logs; the program decides where. Without this, a warning such as "Tracking failed"
+# (state not writable, as in a sandbox) reaches the agent on stderr through logging's last resort.
+logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 
 def data_dir() -> str:

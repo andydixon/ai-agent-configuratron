@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/hookqueue.py; see docs/SOURCES_AND_LICENCES.md.
 """One session's hooks, one at a time.
 
 An agent that calls tools in parallel runs their hooks in parallel too: Claude Code starts a

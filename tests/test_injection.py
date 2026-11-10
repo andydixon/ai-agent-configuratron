@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_injection.py; see docs/SOURCES_AND_LICENCES.md.
 """Injection: the distiller lifecycle + the PrefixStage render/after_task cycle."""
 import os
 

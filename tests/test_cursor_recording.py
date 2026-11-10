@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_cursor_recording.py; see docs/SOURCES_AND_LICENCES.md.
 """Regression tests for Cursor hook recording lifecycle: enabled vs disabled."""
 import io
 import json

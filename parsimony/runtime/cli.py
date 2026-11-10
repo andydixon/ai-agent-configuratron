@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/cli.py; see docs/SOURCES_AND_LICENCES.md.
 """`parsimony` -- inspect and steer what Parsimony does in your sessions.
 
     parsimony status                         what it has learned for this repository, and what it did
@@ -1097,6 +1098,8 @@ def cmd_compression(args):
 def build_parser():
     ap = argparse.ArgumentParser(prog="parsimony", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    from .. import __version__
+    ap.add_argument("--version", action="version", version=f"parsimony {__version__}")
     ap.add_argument("--cwd", default=os.getcwd())
     ap.add_argument("--host", default=None, choices=sorted(hosts.HOSTS))
     # The same two options are accepted after the subcommand too (`parsimony fold --host codex ...`).

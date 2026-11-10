@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_windows_identity.py; see docs/SOURCES_AND_LICENCES.md.
 import os
 import tempfile
 import unittest

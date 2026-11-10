@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/probe.py; see docs/SOURCES_AND_LICENCES.md.
 """`parsimony --host copilot probe`: the plugin, end to end, in real Copilot sessions on your own model.
 
 What `docs/PLUGIN.md` §3 verified, run by anyone on their own setup -- the Copilot subscription,

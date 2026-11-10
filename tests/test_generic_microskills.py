@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_generic_microskills.py; see docs/SOURCES_AND_LICENCES.md.
 """Micro-skills read generically in the plugin: any language or toolchain, builds and checks as
 well as tests, every edited file -- while the experiments keep the paper's reading."""
 import hashlib

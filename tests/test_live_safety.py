@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_live_safety.py; see docs/SOURCES_AND_LICENCES.md.
 """What the plugin writes stays where it belongs and stays private.
 
   * A checkout decides what `.claude`, `.codex`, `.github` and `.git` are, so a write the

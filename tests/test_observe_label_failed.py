@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_observe_label_failed.py; see docs/SOURCES_AND_LICENCES.md.
 import warnings
 
 from parsimony.microskills.observe import _label_failed

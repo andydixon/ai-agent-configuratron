@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/denylist.py; see docs/SOURCES_AND_LICENCES.md.
 """Writing an approved tool-pruning proposal into each agent's own settings, and taking it back.
 
 Tool pruning decides WHICH tools to drop (`toolprune.ToolingStage`, run by `fold`). A plugin

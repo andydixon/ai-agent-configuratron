@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/toolcheck.py; see docs/SOURCES_AND_LICENCES.md.
 """Asking the host CLIs what tools a session really loads.
 
   * `refresh_catalog` -- the tool list a fresh session loads (Claude Code, Copilot), recorded so

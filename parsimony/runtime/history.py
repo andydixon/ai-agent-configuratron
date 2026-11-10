@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/history.py; see docs/SOURCES_AND_LICENCES.md.
 """Importing a repository's sessions from before the plugin, from the agent's own session logs.
 
 The plugin learns from sessions it sees end. Claude Code keeps every session's log

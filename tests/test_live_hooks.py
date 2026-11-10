@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_live_hooks.py; see docs/SOURCES_AND_LICENCES.md.
 """The plugin's hooks, end to end, through `live.hook.main` with synthetic payloads.
 
 Each test drives a whole stretch of a repository's life -- sessions starting, prompt-turns, tool

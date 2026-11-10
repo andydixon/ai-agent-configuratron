@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_status_explain.py; see docs/SOURCES_AND_LICENCES.md.
 """Status explains saved evidence on request, without guessing about past sessions."""
 import json
 import os

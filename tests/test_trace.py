@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_trace.py; see docs/SOURCES_AND_LICENCES.md.
 """Trace seam: load_trajectory / tool_usage / parse_catalog over synthetic transcripts."""
 import os
 

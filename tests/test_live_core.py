@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_live_core.py; see docs/SOURCES_AND_LICENCES.md.
 """The live layer's plumbing: repository identity, state, config, session logs, host I/O.
 
 Offline and synthetic. The transcript fixtures reproduce the two properties of real session logs

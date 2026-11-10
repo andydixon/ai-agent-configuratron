@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/__init__.py; see docs/SOURCES_AND_LICENCES.md.
 """Parsimony: one local optimisation layer for AI coding agents.
 
 The agent stays as it is. Parsimony adds, through one hook dispatcher and one configuration:

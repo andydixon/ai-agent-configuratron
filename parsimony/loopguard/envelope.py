@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/loopguard/envelope.py; see docs/SOURCES_AND_LICENCES.md.
 """The per-repository envelope: how long a turn that ended well usually runs.
 
 `EnvelopeTracker` learns, from turns that ended well only, a percentile of their lengths (the

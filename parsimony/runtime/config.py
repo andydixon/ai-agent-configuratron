@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/config.py; see docs/SOURCES_AND_LICENCES.md.
 """Parsimony's one configuration resolver: which mechanisms act, and how far each may go.
 
 Adapted from TokenEconomizer's `plugin/config.py` (Apache-2.0); extended by Parsimony with the

@@ -9,6 +9,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) tests/test_cli.py; see docs/SOURCES_AND_LICENCES.md.
 
 """Tests for the token-saver CLI subcommands."""
 
@@ -108,7 +109,7 @@ class TestBenchmarkCommand:
     def test_benchmark_real_command(self):
         rc, stdout, _ = _run_cli("benchmark", "echo hello")
         assert rc == 0
-        assert "Token-Saver Benchmark" in stdout
+        assert "Parsimony compression benchmark" in stdout
         assert "Original:" in stdout
         assert "Compressed:" in stdout
 

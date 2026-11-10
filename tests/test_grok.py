@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_grok.py; see docs/SOURCES_AND_LICENCES.md.
 """Grok Build CLI host: detection, payload translation, the start context delivered at the first
 tool, session-log conversion, usage, the side call, and the loop guard end to end.
 

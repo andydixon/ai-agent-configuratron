@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_hermes_plugin.py; see docs/SOURCES_AND_LICENCES.md.
 """The Hermes plugin and what it hands the package.
 
 The offline tests need no Hermes: they run `plugin/hermes/__init__.py` against a real SQLite file

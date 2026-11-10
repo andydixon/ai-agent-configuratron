@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_envfacts.py; see docs/SOURCES_AND_LICENCES.md.
 """Environment facts: micro-skills from generic detector families.
 
 Every scenario is a synthetic stream of tasks (Codex transcript schema unless stated). The

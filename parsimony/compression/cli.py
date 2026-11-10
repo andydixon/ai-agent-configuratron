@@ -9,8 +9,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) src/cli.py; see docs/SOURCES_AND_LICENCES.md.
 
-"""CLI entry point for token-saver: version, stats, update, benchmark."""
+"""The compression engine's commands (`parsimony compression ...`): stats, benchmark, explain."""
 
 import argparse
 import json as json_mod
@@ -88,7 +89,7 @@ def cmd_benchmark(args):
             )
         else:
             print()
-            print("Token-Saver Benchmark (dry-run)")
+            print("Parsimony compression benchmark (dry-run)")
             print("=" * 40)
             print(f"Command:     {command}")
             print(f"Processor:   {processor_name}")
@@ -164,7 +165,7 @@ def cmd_benchmark(args):
         print(json_mod.dumps(payload))
     else:
         print()
-        print("Token-Saver Benchmark")
+        print("Parsimony compression benchmark")
         print("=" * 40)
         print(f"Command:     {command}")
         print(f"Processor:   {processor_name}")
@@ -226,7 +227,7 @@ def cmd_explain(args):
         return
 
     print()
-    print("Token-Saver Explain")
+    print("Parsimony compression explain")
     print("=" * 40)
     print(f"Command:      {command}")
     if primary != command:

@@ -1,0 +1,46 @@
+# Sources and licences
+
+Parsimony is a derivative work of three open-source projects. This document records what each contributed, under which licence, and how Parsimony meets each licence's conditions. The per-file detail is in [UPSTREAM-MAP.md](UPSTREAM-MAP.md); the exact revisions are in [`upstream.lock.json`](../upstream.lock.json).
+
+## Upstream sources
+
+| Project | Author | Licence | Revision used | Licence text |
+|---|---|---|---|---|
+| [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) | Microsoft and the TokenEconomizer authors | Apache License 2.0 | `264e7a7f32f0112a06aa83a97b9c2c4681563968` (2026-11-08, version 0.1.0) | [LICENSES/Apache-2.0-TokenEconomizer.txt](../LICENSES/Apache-2.0-TokenEconomizer.txt) |
+| [Token-Saver](https://github.com/ppgranger/token-saver) | ppgranger and contributors | Apache License 2.0 | `bc058577e6e0c6581525f63e3bde963db4229130` (2026-11-05, source version 3.0.1) | [LICENSES/Apache-2.0-Token-Saver.txt](../LICENSES/Apache-2.0-Token-Saver.txt) |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Dietrich Gebert | MIT | `96608e078b2d5ea607c5c3b8b5a54d1c1fba6846` (2026-10-29, version 5.3.3) | [LICENSES/MIT-Ponytail.txt](../LICENSES/MIT-Ponytail.txt) |
+
+Neither Apache-licensed project ships a `NOTICE` file or names a copyright holder in its licence, so there is no upstream notice text to carry forward (Apache-2.0 §4(d)). Parsimony's own [`NOTICE`](../NOTICE) records the attributions anyway.
+
+## Parsimony's licence
+
+Code and text written for Parsimony are licensed under the **GNU Affero General Public License v3.0 or later** ([LICENSE](../LICENSE)). The combined work is described by the SPDX expression `AGPL-3.0-or-later AND Apache-2.0 AND MIT`, which is the `license` in `pyproject.toml` and every plugin manifest.
+
+**Compatibility.** Apache-2.0 code may be included in a work distributed under GPLv3-family licences: the Free Software Foundation lists Apache-2.0 as compatible with GPLv3, and the AGPLv3 is GPLv3 with an added network-use clause (§13). MIT is compatible with both. The adapted files keep their original licences, and their obligations are met as below. The network clause matters only to someone who offers a modified Parsimony to users over a network. Parsimony itself runs locally and serves no network users.
+
+## How the conditions are met
+
+**Apache-2.0 §4, for code from TokenEconomizer and Token-Saver:**
+
+- (a) *Give recipients a copy of the licence.* Both texts are in `LICENSES/`, and `scripts/build_plugin.py` copies `LICENSES/` and `LICENSE` into every plugin bundle.
+- (b) *Modified files carry prominent notices that they were changed.* Every modified Python, TypeScript and shell file carries a line `Modified for Parsimony: adapted from <project> <path>`, added by `scripts/provenance.py --notices`. Modified files that cannot carry a comment (JSON manifests, Markdown, test fixtures) are covered by this statement: **every file listed as `modified` in [UPSTREAM-MAP.md](UPSTREAM-MAP.md) was changed for Parsimony**, typically by renaming identifiers, paths and environment variables, and in many cases by integrating it with Parsimony's runtime.
+- (c) *Retain copyright, patent, trademark and attribution notices.* Token-Saver's per-file Apache headers are kept unchanged at the top of each file, before the modification notice. TokenEconomizer's files carried no headers.
+- (d) *Include NOTICE contents.* There are none upstream; see above.
+- Trademarks (§6): "TokenEconomizer", "Token-Saver" and "Ponytail" are used only to describe origin. Parsimony is not endorsed by their authors.
+
+**MIT, for text and code from Ponytail:** the copyright notice and permission notice are in `LICENSES/MIT-Ponytail.txt`, shipped in every bundle. Files adapted from Ponytail say so: `parsimony/policy/__init__.py` in its docstring, `parsimony/policy/POLICY.md` here and in UPSTREAM-MAP, and each `plugin/skills/{review,audit,debt}/SKILL.md` in a comment under its front matter.
+
+## What is not included
+
+Nothing else from the upstream repositories ships in Parsimony: not TokenEconomizer's `experiments/`, not Token-Saver's installers, updater or platform hooks, and not Ponytail's JavaScript hooks, benchmark data, images or translations.
+
+Parsimony has no third-party runtime dependencies. Its tests use `pytest` (MIT).
+
+## Keeping this accurate
+
+After every upstream sync (see [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md)):
+
+1. update `upstream.lock.json`;
+2. run `python scripts/provenance.py --upstream <clones> --notices`, which adds notices to newly modified files;
+3. regenerate the file table in UPSTREAM-MAP.md from the same script;
+4. check each upstream `LICENSE` and any new `NOTICE` file for changes, and update `LICENSES/` and this document.

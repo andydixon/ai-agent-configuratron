@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/controller.py; see docs/SOURCES_AND_LICENCES.md.
 """`LiveController`: what the plugin does at each hook.
 
     SessionStart      inject the repository's micro-skills (cached by the last fold), and

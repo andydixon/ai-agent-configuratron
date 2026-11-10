@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/paths.py; see docs/SOURCES_AND_LICENCES.md.
 """Where live state lives, and which repository a session belongs to.
 
 State is keyed by REPOSITORY, not by directory: two clones or worktrees of one repository, or a

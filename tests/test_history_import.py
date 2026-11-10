@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_history_import.py; see docs/SOURCES_AND_LICENCES.md.
 """Importing a repository's sessions from before the plugin, from Claude Code's own logs.
 
 Logs are laid out as Claude Code keeps them: `<config>/projects/<folder>/<session id>.jsonl`,

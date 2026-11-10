@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/repos.py; see docs/SOURCES_AND_LICENCES.md.
 """Which repository's state a session belongs to, over time: session pins, the checkout index,
 carrying state over from an earlier key, and the listing behind `parsimony repos`.
 

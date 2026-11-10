@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_toolcheck_measure.py; see docs/SOURCES_AND_LICENCES.md.
 """`parsimony toolprune measure` for Claude Code: what the two `claude -p` probes are started with."""
 import json
 import subprocess

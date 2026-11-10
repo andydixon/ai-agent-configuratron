@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_ledger.py; see docs/SOURCES_AND_LICENCES.md.
 """Ledger: overhead() and effective_exec()."""
 from parsimony import ledger
 from parsimony.ledger import OVERHEAD_KEYS

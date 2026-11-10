@@ -1,3 +1,4 @@
+// Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) plugin/opencode/tokeneconomizer.ts; see docs/SOURCES_AND_LICENCES.md.
 /**
  * Parsimony for opencode (anomalyco/opencode).
  *

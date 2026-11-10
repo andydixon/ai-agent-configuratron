@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_config_integer_thresholds.py; see docs/SOURCES_AND_LICENCES.md.
 """Count thresholds and integer settings must not silently truncate fractions or read booleans
 from JSON numbers."""
 import json

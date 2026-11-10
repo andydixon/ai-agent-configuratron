@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_config.py; see docs/SOURCES_AND_LICENCES.md.
 """Config: from_args maps the kept flags onto the three mechanism switches."""
 from types import SimpleNamespace
 

@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tests/test_contribution_state_temp_cleanup.py; see docs/SOURCES_AND_LICENCES.md.
 import pytest
 from parsimony.runtime.store import Store
 

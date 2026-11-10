@@ -1,0 +1,16 @@
+Parsimony
+Licensed under AGPL-3.0-or-later AND Apache-2.0 AND MIT (see LICENSE and LICENSES/).
+
+This product includes software adapted from:
+
+  TokenEconomizer (https://github.com/microsoft/TokenEconomizer)
+  by Microsoft and the TokenEconomizer authors, licensed under the Apache License 2.0.
+
+  Token-Saver (https://github.com/ppgranger/token-saver)
+  by ppgranger and contributors, licensed under the Apache License 2.0.
+
+  Ponytail (https://github.com/DietrichGebert/ponytail)
+  Copyright (c) 2026 DietrichGebert, licensed under the MIT License.
+
+Files adapted from these projects were modified for Parsimony; see
+docs/SOURCES_AND_LICENCES.md and docs/UPSTREAM-MAP.md.

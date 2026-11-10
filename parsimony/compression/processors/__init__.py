@@ -9,13 +9,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+# Modified for Parsimony: adapted from Token-Saver (Apache-2.0) src/processors/__init__.py; see docs/SOURCES_AND_LICENCES.md.
 
 """Processor auto-discovery registry.
 
 Scans all .py modules in this package, finds non-abstract Processor
 subclasses, instantiates them, and returns them sorted by priority.
 
-Also loads user-defined processors from ~/.token-saver/processors/ (or
+Also loads user-defined processors from ~/.parsimony/compression/processors/ (or
 a custom directory set via the ``user_processors_dir`` config key).
 """
 

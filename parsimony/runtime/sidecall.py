@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/plugin/sidecall.py; see docs/SOURCES_AND_LICENCES.md.
 """Side calls -- the proposer, the stuck judge, the nudge writer -- on the user's own agent.
 
 The mechanisms call an optimizer as `runner(prompt, model) -> (text, effective_tokens)`
