@@ -392,14 +392,16 @@ class LiveController:
 
         None before this repository has an envelope -- the guard does not act on a repository
         whose usual turns it has not learned (the rule fallback never acts without one either).
-        While this agent's model calls are paused, or it has none (`sidecall.NO_SIDE_CALLS`),
-        a judge that never answers: the turn is spared, as a missing verdict is, rather than
-        redirected on the rule alone."""
+        With the judge off, while this agent's model calls are paused, or when it has none
+        (`sidecall.NO_SIDE_CALLS`), a judge that never
+        answers: the turn is spared, as a missing verdict is, rather than redirected on the rule
+        alone."""
         from .judge import AsyncJudge, NoVerdict
         if envelope is None:
             return None
-        if self.host.name in sidecall.NO_SIDE_CALLS or sidecall.paused(self.host.name,
-                                                                         self.ctx.root):
+        # `loopguard_judge=off` (the default): no model call; only the backstop redirects.
+        if self.host.name in sidecall.NO_SIDE_CALLS or self.cfg.loopguard_judge != "on" or \
+                sidecall.paused(self.host.name, self.ctx.root):
             return NoVerdict()
         return AsyncJudge(self.ctx, self.sid, thr.get("judge_confidence"))
 

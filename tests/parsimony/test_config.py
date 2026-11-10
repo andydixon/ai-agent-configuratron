@@ -140,3 +140,19 @@ def test_compression_reads_the_unified_configuration(tmp_path, monkeypatch):
         assert compression_config.get("delta_retention_hours") == 24
     finally:
         compression_config.configure(None)
+
+
+def test_the_loop_judge_makes_no_model_call_unless_asked(monkeypatch):
+    from parsimony.runtime import controller, judge
+    started = []
+    monkeypatch.setattr(judge, "AsyncJudge", lambda *a: started.append(a) or "judge")
+
+    def ctl(value):
+        cfg = LiveConfig(loopguard_judge=value)
+        ctx = type("X", (), {"config": cfg, "root": "/nonexistent"})()
+        return type("C", (), {"host": type("H", (), {"name": "claude"})(), "ctx": ctx,
+                              "cfg": cfg, "sid": "s1"})()
+    assert isinstance(controller.LiveController._judge(ctl("off"), {}, object()),
+                      judge.NoVerdict)
+    assert not started
+    assert controller.LiveController._judge(ctl("on"), {}, object()) == "judge"
