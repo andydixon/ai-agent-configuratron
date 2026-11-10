@@ -897,6 +897,27 @@ def cmd_doctor(args):
     return 0 if ok else 1
 
 
+def cmd_run(args):
+    """Run a command and print its compressed output, keeping its exit status. For a host whose
+    hooks cannot replace a command's output (Codex and others): the agent runs the command
+    through this wrapper itself, under its own permission check."""
+    import shlex
+    from ..compression import wrap
+    argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+    if not argv:
+        print("usage: parsimony run -- <command> [args...]", file=sys.stderr)
+        return 2
+    sys.argv = ["parsimony run", argv[0] if len(argv) == 1 else shlex.join(argv)]
+    return wrap.main()
+
+
+def cmd_compression(args):
+    """The compression engine's own commands (stats, explain, benchmark, diagnostics, ...)."""
+    from ..compression import cli as ccli
+    sys.argv = ["parsimony compression"] + list(args.argv)
+    return ccli.main()
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="parsimony", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -912,6 +933,15 @@ def build_parser():
     def add(name, *aliases):
         return sub.add_parser(name, aliases=list(aliases), parents=[common])
 
+    p = add("run")
+    p.add_argument("argv", nargs=argparse.REMAINDER, help="-- <command> [args...]")
+    p.set_defaults(fn=cmd_run)
+    p = add("compression")
+    p.add_argument("argv", nargs=argparse.REMAINDER)
+    p.set_defaults(fn=cmd_compression)
+    from ..compression import delta_cli
+    delta_cli.add_delta_parsers(sub)
+    sub.choices["diagnostics"].set_defaults(fn=lambda a: a.handler(a))
     p = add("status")
     p.add_argument("--json", action="store_true")
     p.add_argument("--explain", action="store_true",

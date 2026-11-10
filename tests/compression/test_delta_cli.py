@@ -55,7 +55,7 @@ def saved_snapshot(tmp_path, monkeypatch):
 def _run(*arguments):
     parser = argparse.ArgumentParser(prog="token-saver")
     delta_cli.add_delta_parsers(parser.add_subparsers(required=True))
-    args = parser.parse_args(["delta", *arguments])
+    args = parser.parse_args(["diagnostics", *arguments])
     args.handler(args)
 
 

@@ -275,10 +275,10 @@ def test_cli_show_is_complete_and_clear_resets_baseline(monkeypatch, capsys):
     item = _diagnostic()
     result = _apply(_snapshot(item))
     run_id = _run_id(result)
-    monkeypatch.setattr(sys, "argv", ["token-saver", "delta", "show", run_id])
+    monkeypatch.setattr(sys, "argv", ["parsimony", "diagnostics", "show", run_id])
     cli.main()
     assert item.detail in capsys.readouterr().out
-    monkeypatch.setattr(sys, "argv", ["token-saver", "delta", "clear"])
+    monkeypatch.setattr(sys, "argv", ["parsimony", "diagnostics", "clear"])
     cli.main()
     assert "Cleared 1" in capsys.readouterr().out
     assert "NEW" in _apply(_snapshot(item)).compressed
@@ -287,7 +287,7 @@ def test_cli_show_is_complete_and_clear_resets_baseline(monkeypatch, capsys):
 def test_cli_rejects_invalid_and_missing_snapshots(monkeypatch, capsys):
     for run_id, expected in (("../secret", 2), ("a" * 32, 1)):
         monkeypatch.setattr(
-            sys, "argv", ["token-saver", "delta", "show", run_id]
+            sys, "argv", ["parsimony", "diagnostics", "show", run_id]
         )
         with pytest.raises(SystemExit) as failure:
             cli.main()
@@ -390,7 +390,7 @@ def test_cli_corrupt_record_does_not_print_a_traceback(monkeypatch, capsys):
     payload["diagnostics"][0]["unexpected"] = "private data"
     with delta.open_store() as store:
         run_id = store.save("bad-shape", payload)
-    monkeypatch.setattr(sys, "argv", ["token-saver", "delta", "show", run_id])
+    monkeypatch.setattr(sys, "argv", ["parsimony", "diagnostics", "show", run_id])
     with pytest.raises(SystemExit) as failure:
         cli.main()
     assert failure.value.code == 2

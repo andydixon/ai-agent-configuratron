@@ -86,7 +86,7 @@ def add_delta_parsers(subparsers: argparse._SubParsersAction) -> None:
         subparsers: Main argparse subcommand collection.
     """
     parser = subparsers.add_parser(
-        "delta", help="Inspect or clear retained Delta diagnostics"
+        "diagnostics", help="Inspect or clear retained diagnostic history"
     )
     commands = parser.add_subparsers(dest="delta_command", required=True)
     show = commands.add_parser(

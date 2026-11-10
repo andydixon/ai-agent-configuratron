@@ -296,6 +296,29 @@ class ClaudeCode(Host):
             code = claude_success_code(name, args, p.get("tool_response"))
         return name, args, text, code
 
+    def finished_output(self, p):
+        """(command, output) of a successful Bash call whose output a hook may replace, else
+        None. Claude Code replaces a built-in tool's result with PostToolUse
+        `updatedToolOutput`, which must keep the result's shape (stdout, stderr, interrupted,
+        isImage). An interrupted call, an image, and a command sent to the background are left
+        alone: the first two are not plain finished text, and the last has not finished."""
+        resp = p.get("tool_response")
+        if p.get("hook_event_name") != "PostToolUse" or p.get("tool_name") != "Bash" or \
+                not isinstance(resp, dict) or resp.get("interrupted") or resp.get("isImage") or \
+                resp.get("backgroundTaskId") or not isinstance(resp.get("stdout"), str):
+            return None
+        command = (p.get("tool_input") or {}).get("command")
+        if not isinstance(command, str):
+            return None
+        stderr = resp.get("stderr") if isinstance(resp.get("stderr"), str) else ""
+        return command, resp["stdout"] + ("\n" + stderr if stderr else "")
+
+    def replace_output(self, p, text):
+        """The hook answer that shows `text` instead of the call's stdout and stderr."""
+        resp = dict(p["tool_response"], stdout=text, stderr="")
+        return {"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                       "updatedToolOutput": resp}}
+
     def env_session_id(self, env):
         # Claude Code exports its session id to the Bash tool's shell (seen on 2.1.304).
         return str(env.get("PARSIMONY_SESSION_ID") or env.get("CLAUDE_CODE_SESSION_ID") or "")

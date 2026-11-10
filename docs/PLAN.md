@@ -26,8 +26,8 @@ A short running record of stages and blockers. Detailed design lives in `docs/AR
 2. [x] Core import: one package, renamed state root (`~/.parsimony`), unified configuration
    resolver (`parsimony/runtime/config.py`) feeding the compression engine; upstream suites
    green except packaging tests awaiting stage 7.
-3. [ ] Coding policy (Ponytail) in the dispatcher: modes, session switches, subagents.
-4. [ ] Compression in `PostToolUse`, `parsimony run`, diagnostics retrieval.
+3. [x] Coding policy (Ponytail) in the dispatcher: modes, session switches, subagents.
+4. [x] Compression in `PostToolUse`, `parsimony run`, diagnostics retrieval.
 5. [ ] Learning and tool pruning defaults verified (`propose`, `envfacts`).
 6. [ ] Loop guard: judge opt-in, compression never hides an error from it.
 7. [ ] Host packaging generated from one manifest; Claude Code and Codex first.

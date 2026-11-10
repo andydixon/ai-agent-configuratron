@@ -44,9 +44,33 @@ def run(payload, env, host_hint=None):
                                     for p in host.expand(payload, env)))
     else:
         out = LiveController(ctx, payload).handle()
+    # After the controller, so the loop guard has already read the full output.
+    out = hosts.merge_outputs(out, _compress(host, payload, ctx, env))
     # A host whose answer has its own shape (agy's `injectSteps`), or whose events cannot all
     # carry context (grok's SessionStart), turns the merged answer into its own terms.
     return host.render(payload, out, ctx) if hasattr(host, "render") else out
+
+
+def _compress(host, payload, ctx, env):
+    """The hook answer that replaces a finished command's output with its compressed form, or
+    {} (`compression.posthoc`). Only a host that can replace a tool's output, and only with
+    `compression=automatic`. A failure here costs the compression, never the rest of the
+    answer."""
+    if ctx.config.compression != "automatic" or not hasattr(host, "finished_output"):
+        return {}
+    try:
+        found = host.finished_output(payload)
+        if not found:
+            return {}
+        from ..compression import posthoc
+        done = posthoc.compress_finished(
+            # Claude Code sends a non-zero exit as PostToolUseFailure, so this one exited 0.
+            found[0], found[1], exit_code=0, session_id=host.session_id(payload),
+            platform=host.name, settings=ctx.config.compression_overrides())
+        return host.replace_output(payload, done[0]) if done else {}
+    except Exception:
+        _record_error(env)
+        return {}
 
 
 def _record_error(env):
