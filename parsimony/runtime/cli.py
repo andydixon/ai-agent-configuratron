@@ -888,6 +888,23 @@ def cmd_doctor(args):
         print(f"rtk         {rtk or 'not on PATH'}; hook in "
               f"{', '.join(hooks) or 'no settings file'}. Compatible. Note: `rtk pytest` prints "
               f"nothing when pytest is missing, so the plugin cannot learn that fact from it")
+    from .. import policy
+    from ..compression import config as cconfig
+    from ..compression import engine as cengine
+    cfg = ctx.config
+    print(f"policy      {cfg.policy}" + ("" if policy.render(cfg.policy) or cfg.policy == "off"
+                                         else " (POLICY.md unreadable: using the fallback)"))
+    cconfig.configure(cfg.compression_overrides())
+    try:
+        n = len(cengine.CompressionEngine().processors)
+        engine_s = f"{n} processors"
+    except Exception as e:                       # report, never fail the doctor
+        engine_s, ok = f"engine failed to load: {e}", False
+    print(f"compression {cfg.compression}; {engine_s}; diagnostic history {cfg.diagnostics}")
+    for host, names in _overlapping_plugins().items():
+        print(f"overlap     {host} also has {', '.join(names)} installed: Parsimony includes "
+              f"them, so running both doubles the policy or compresses twice; uninstall them "
+              f"or disable Parsimony's matching setting")
     log = os.path.join(root, "errors.log")
     if os.path.exists(log):
         tail = open(log, encoding="utf-8", errors="replace").read().splitlines()[-6:]
@@ -895,6 +912,27 @@ def cmd_doctor(args):
     else:
         print("errors.log  none")
     return 0 if ok else 1
+
+
+UPSTREAM_PLUGINS = ("token-saver", "ponytail", "tokeneconomizer")
+
+
+def _overlapping_plugins():
+    """{agent: [upstream plugin, ...]} for Parsimony's upstreams installed alongside it."""
+    found = {}
+    path = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or
+                        os.path.join(os.path.expanduser("~"), ".claude"),
+                        "plugins", "installed_plugins.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        names = {k.split("@")[0] for k in (doc.get("plugins", doc) or {})}
+    except (OSError, ValueError, AttributeError):
+        names = set()
+    hits = sorted(names & set(UPSTREAM_PLUGINS))
+    if hits:
+        found["claude"] = hits
+    return found
 
 
 def cmd_mode(args):
@@ -999,6 +1037,42 @@ def cmd_benchmark(args):
     return ccli.main()
 
 
+def cmd_install(args):
+    """`install` / `uninstall`: see `runtime.install`."""
+    from . import install
+    ctx = _ctx(args)
+    return install.run(args, ctx.config.policy, ctx.root)
+
+
+def cmd_statusline(args):
+    """One line for an agent's status bar: the policy level, the compression mode and the
+    output compression saved so far. Claude Code plugins cannot set a status line, so a person
+    who wants it adds `parsimony statusline` as their `statusLine` command. Never fails: on any
+    error it prints only the policy level."""
+    try:
+        sys.stdin.read() if not sys.stdin.isatty() else None    # the agent's JSON; unused
+    except (OSError, ValueError):
+        pass
+    ctx = _ctx(args)
+    line = f"parsimony {ctx.config.policy}"
+    try:
+        from ..compression import config as cconfig
+        from ..compression import tracker
+        cconfig.configure(ctx.config.compression_overrides())
+        t = tracker.SavingsTracker(session_id="statusline")
+        try:
+            saved = t.get_lifetime_stats().get("saved", 0)
+        finally:
+            t.close()
+        line += f" · compression {ctx.config.compression}"
+        if saved:
+            line += f" · {saved / 1000:.1f}k chars saved"
+    except Exception:
+        pass
+    print(line)
+    return 0
+
+
 def cmd_run(args):
     """Run a command and print its compressed output, keeping its exit status. For a host whose
     hooks cannot replace a command's output (Codex and others): the agent runs the command
@@ -1075,6 +1149,20 @@ def build_parser():
     p.add_argument("--json", action="store_true")
     p.add_argument("argv", nargs=argparse.REMAINDER, help="--corpus (default) or a command")
     p.set_defaults(fn=cmd_benchmark)
+    add("statusline").set_defaults(fn=cmd_statusline)
+    for name in ("install", "uninstall"):
+        p = add(name)
+        p.add_argument("--agent", action="append", metavar="AGENT",
+                       help="claude, codex, copilot, grok, pi, opencode, hermes, cursor, "
+                            "antigravity (default: every agent found on PATH)")
+        p.add_argument("--rules", action="append", metavar="TOOL",
+                       help="write the coding policy into this project for TOOL: agents, "
+                            "cursor, windsurf, cline, kiro, gemini, copilot")
+        p.add_argument("--yes", action="store_true", help="do it (default: only show the plan)")
+        if name == "uninstall":
+            p.add_argument("--purge", action="store_true",
+                           help="also delete Parsimony's state (learned facts, history)")
+        p.set_defaults(fn=cmd_install, purge=False)
     p = add("fold")
     p.add_argument("--session", action="append")
     p.add_argument("--verbose", action="store_true")
