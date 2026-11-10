@@ -13,7 +13,8 @@ it is applied at most once.
 
 A queued hook has already answered, so what matters is what its answer would have been:
 
-- `SessionStart` carries the injected facts, and `UserPromptSubmit` the repository map under
+- `SessionStart` carries the policy and the injected facts, `SubagentStart` the policy, and
+  `UserPromptSubmit` a policy switch (`/parsimony:mode ...`) or the repository map under
   `repomap=on`. These are not queued: they wait, and then run without the lock.
 - A loop-guard decision reached on a replayed `PostToolUse` is held on the turn, and the turn's next
   `PostToolUse` acts on it (`LiveController.post_tool`). Nothing is counted until then, and a turn
@@ -29,11 +30,12 @@ import os
 import re
 import time
 
+from .. import policy
 from .store import Store
 
 # Seconds a hook waits for its session's lock. Each stays short of the shortest timeout any agent
 # gives that hook (`plugin/hooks/*.json`), which a test pins: Codex allows SessionEnd 3 s.
-WAITS = {"SessionStart": 10.0, "UserPromptSubmit": 5.0, "PostToolUse": 3.0,
+WAITS = {"SessionStart": 10.0, "SubagentStart": 5.0, "UserPromptSubmit": 5.0, "PostToolUse": 3.0,
          "PostToolUseFailure": 3.0, "Stop": 5.0, "SessionEnd": 1.0}
 QUEUED = frozenset({"UserPromptSubmit", "PostToolUse", "PostToolUseFailure", "Stop", "SessionEnd"})
 DRAIN_MAX_EVENTS = 200             # per drain, so one hook never replays without end
@@ -49,7 +51,8 @@ def _safe(text):
 
 def _queues(ctrl, event):
     """Is this event's answer always `{}`, so that the hook can leave it for another to apply?"""
-    if event == "UserPromptSubmit" and ctrl.cfg.repomap == "on":
+    if event == "UserPromptSubmit" and (ctrl.cfg.repomap == "on" or policy.parse_command(
+            ctrl.p.get("prompt") or "")):
         return False
     return event in QUEUED
 

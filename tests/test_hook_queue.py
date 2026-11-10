@@ -148,9 +148,11 @@ def test_session_start_answers_itself(env, repo, short_waits):
 
 
 def test_a_prompt_that_may_carry_the_map_is_not_queued():
-    def ctrl(repomap):
-        return SimpleNamespace(cfg=SimpleNamespace(repomap=repomap))
+    def ctrl(repomap, prompt="fix the bug"):
+        return SimpleNamespace(cfg=SimpleNamespace(repomap=repomap), p={"prompt": prompt})
     assert hookqueue._queues(ctrl("off"), "UserPromptSubmit")
+    # a policy switch answers with the new level's rules, so it waits rather than queues
+    assert not hookqueue._queues(ctrl("off", "/parsimony:mode ultra"), "UserPromptSubmit")
     assert hookqueue._queues(ctrl("start"), "UserPromptSubmit")
     assert not hookqueue._queues(ctrl("on"), "UserPromptSubmit")
     assert hookqueue._queues(ctrl("on"), "PostToolUse")

@@ -27,7 +27,7 @@ import os
 import time
 import traceback
 
-from .. import loopguard
+from .. import loopguard, policy
 from . import denylist, fold, history, hookqueue, repomap, repos, sidecall
 from .hosts import merge_outputs
 from .paths import ensure_launcher
@@ -85,6 +85,7 @@ class LiveController:
         # PostToolUseFailure: Copilot reports a failed tool there, not in PostToolUse.
         return {"SessionStart": self.session_start, "UserPromptSubmit": self.user_prompt,
                 "PostToolUse": self.post_tool, "PostToolUseFailure": self.post_tool,
+                "SubagentStart": self.subagent_start,
                 "Stop": self.stop, "SessionEnd": self.session_end}.get(event)
 
     def handle(self):
@@ -112,34 +113,52 @@ class LiveController:
         seen = self.store.read("notices.json") or {}
         seen_before = dict(seen)
 
+        # A resumed or forked conversation already carries what the first start injected,
+        # where the agent replays it; a cleared or compacted one has lost it. ("new" is
+        # Copilot's word for "startup".)
+        fresh = source in ("startup", "new", "clear", "compact")
+        # The policy level: a session's own switch survives a compaction or resume of that
+        # session; a new session starts at the configured level.
+        if source in ("startup", "new"):
+            s.pop("policy_mode", None)
+        policy_text = policy.render(self._policy_mode(s))
+        facts = ""
+        inj = {}
         if self.cfg.microskills != "off":
             inj = self.store.read("injection.json") or {}
-            text = inj.get("rendered") or ""
-            # A resumed or forked conversation already carries what the first start injected,
-            # where the agent replays it; a cleared or compacted one has lost it. ("new" is
-            # Copilot's word for "startup".)
-            fresh = source in ("startup", "new", "clear", "compact")
-            if not fresh and not self.host.keeps_start_context:
-                # The agent rebuilt the conversation without what its first start added: the
-                # same text again puts it back as it was (and as its prompt cache has it), so a
-                # session that started without facts gets none either.
-                text = s.get("injected_text", text if s.get("injected_chars") else "")
-            if text and (fresh or not self.host.keeps_start_context):
-                n_facts = sum(1 for ln in text.splitlines() if ln.startswith("- "))
-                self._log("inject", chars=len(text), facts=n_facts, source=source)
-                if not self.cfg.shadow:
-                    outputs.append(self.host.context("SessionStart", text))
-                    s["injected_chars"] = len(text)
-                    s["injected_text"] = text
-                    if "rendered_ids" in inj:     # which facts, for this session's fold
-                        s["injected_ids"] = list(inj["rendered_ids"])
-                    digest = hashlib.sha1(text.encode("utf-8")).hexdigest()
-                    if seen.get("injection") != digest:
-                        outputs.append(self.host.notice(
-                            f"Parsimony: added {n_facts} learned fact(s) about "
-                            f"{self.ctx.repo.label} to this session's context "
-                            f"(review with `{self._cmd('microskills')}`)."))
-                        seen["injection"] = digest
+            facts = inj.get("rendered") or ""
+        text = "\n\n".join(t.strip() for t in (policy_text, facts) if t.strip())
+        if not fresh and not self.host.keeps_start_context:
+            # The agent rebuilt the conversation without what its first start added: the
+            # same text again puts it back as it was (and as its prompt cache has it), so a
+            # session that started without context gets none either.
+            text = s.get("injected_text", text if s.get("injected_chars") else "")
+        if text and (fresh or not self.host.keeps_start_context):
+            n_facts = sum(1 for ln in facts.splitlines() if ln.startswith("- "))
+            self._log("inject", chars=len(text), facts=n_facts, source=source,
+                      policy=self._policy_mode(s))
+            if not self.cfg.shadow:
+                outputs.append(self.host.context("SessionStart", text))
+                s["injected_chars"] = len(text)
+                s["injected_text"] = text
+                if facts and "rendered_ids" in inj:     # which facts, for this session's fold
+                    s["injected_ids"] = list(inj["rendered_ids"])
+                digest = hashlib.sha1(facts.encode("utf-8")).hexdigest()
+                if facts and seen.get("injection") != digest:
+                    outputs.append(self.host.notice(
+                        f"Parsimony: added {n_facts} learned fact(s) about "
+                        f"{self.ctx.repo.label} to this session's context "
+                        f"(review with `{self._cmd('microskills')}`)."))
+                    seen["injection"] = digest
+
+        warnings = [w for w in self.cfg.warnings if "acts as nudge" not in w]
+        digest = hashlib.sha1("\n".join(warnings).encode("utf-8")).hexdigest()
+        if warnings and seen.get("config_warnings") != digest:
+            outputs.append(self.host.notice(
+                f"Parsimony ignored {len(warnings)} configuration value(s) and kept the safer "
+                f"default: {warnings[0]}" + (" (and more: `parsimony config show`)"
+                                             if len(warnings) > 1 else "")))
+            seen["config_warnings"] = digest
 
         if (self.cfg.toolprune != "off" and denylist.supports(self.host.name)
                 and not self.cfg.shadow):
@@ -286,19 +305,66 @@ class LiveController:
         s["turn"] = None
         return summary
 
-    def user_prompt(self):
-        if self.cfg.loopguard == "off" and not (self.cfg.repomap == "on"
-                                             and self.host.prompt_context):
+    def _policy_mode(self, s):
+        """The policy level in force: the session's own switch, else the configured level."""
+        return policy.normalise(s.get("policy_mode")) or self.cfg.policy
+
+    def _policy_command(self, s):
+        """Apply a `/parsimony:mode ...` prompt; its answer, or None for an ordinary prompt."""
+        cmd = policy.parse_command(self.p.get("prompt") or "")
+        if cmd is None:
+            return None
+        action, arg = cmd
+        if action == "show":
+            text = (f"PARSIMONY POLICY level: {self._policy_mode(s)} (configured: "
+                    f"{self.cfg.policy}). Report this level in one short line.")
+        elif action == "invalid":
+            text = (f"Parsimony did not change the policy: `{arg}` is not a level. Tell the user "
+                    f"in one short line that the levels are {', '.join(policy.MODES)}.")
+        else:
+            persisted = False
+            if action == "default":
+                from .config import write_config
+                try:
+                    write_config(os.path.join(self.ctx.root, "config.json"), {"policy": arg})
+                    persisted = True
+                except (OSError, ValueError):
+                    self._record_error()
+            s["policy_mode"] = arg
+            self._log("policy", mode=arg, persisted=persisted)
+            text = policy.switch_text(arg, persisted)
+        return self.host.context("UserPromptSubmit", text)
+
+    def subagent_start(self):
+        """A subagent starts with none of its parent's context: give it the policy too."""
+        text = policy.render(self._policy_mode(self._session_peek()))
+        if not text or self.cfg.shadow:
             return {}
+        return self.host.context("SubagentStart", text)
+
+    def _session_peek(self):
+        s = self.store.read(self._sess_name())
+        return s if isinstance(s, dict) else {}
+
+    def user_prompt(self):
         s = self._session()
         outputs = []
+        answer = self._policy_command(s)
+        if answer:
+            outputs.append(answer)
+        if self.cfg.loopguard == "off" and not (self.cfg.repomap == "on"
+                                             and self.host.prompt_context):
+            if answer:
+                self._save(s)
+            return merge_outputs(*outputs) if outputs else {}
         if self.cfg.repomap == "on" and self.host.prompt_context and not s.get("repomap_done"):
             # Once per session, on its first prompt: a map ranked toward what the prompt names.
             s["repomap_done"] = True
             seen = self.store.read("notices.json") or {}
             block, how = repomap.for_prompt(self.ctx, self.p.get("prompt") or "")
-            outputs = self._inject_map(s, seen, block, "UserPromptSubmit", how)
-            if outputs:
+            mapped = self._inject_map(s, seen, block, "UserPromptSubmit", how)
+            outputs.extend(mapped)
+            if mapped:
                 self.store.write("notices.json", seen)
         if self.cfg.loopguard != "off":
             # A turn still open here never reached Stop -- the person interrupted it. Its
