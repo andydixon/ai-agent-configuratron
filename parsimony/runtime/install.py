@@ -8,9 +8,11 @@ where no file exists or the file is already Parsimony's; a shared file (AGENTS.m
 keeps everything outside Parsimony's marked section. Uninstall never deletes Parsimony's state
 (`~/.parsimony`) unless asked with `--purge`.
 """
+import contextlib
 import os
 import shutil
 import subprocess
+import tempfile
 
 from .. import __version__
 from ..policy import rules
@@ -80,7 +82,7 @@ def rule_change(tool, project, mode, uninstall=False):
     """(path, new content or None to delete, reason) for one rule file, or None for no change.
     Raises ValueError when the file exists and is not Parsimony's to change."""
     rel, _front, shared = rules.RULES[tool]
-    path = os.path.join(project, rel)
+    path = _inside(project, rel)
     try:
         with open(path, encoding="utf-8") as fh:
             old = fh.read()
@@ -99,15 +101,36 @@ def rule_change(tool, project, mode, uninstall=False):
     return None if old == new else (path, new, "Parsimony's rule file")
 
 
+def _inside(project, rel):
+    """`project/rel`, refusing a symbolic link anywhere on the way: a cloned repository could
+    point `AGENTS.md` or `.cursor` elsewhere, so that writing the rule overwrites another file
+    or reading it copies one (a credentials file, say) into the project."""
+    project = os.path.realpath(project)
+    path = project
+    for part in rel.split("/"):
+        path = os.path.join(path, part)
+        if os.path.islink(path):
+            raise ValueError(f"{path} is a symbolic link; leaving it alone")
+    if os.path.commonpath([project, os.path.realpath(path)]) != project:
+        raise ValueError(f"{path} is outside {project}; leaving it alone")
+    return path
+
+
 def apply_rule(path, content):
     if content is None:
         os.remove(path)
         return
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    tmp = path + ".parsimony-tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(content)
-    os.replace(tmp, path)
+    # mkstemp creates a new file (O_EXCL), so no planted link can redirect the write.
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".parsimony-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(content)
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+        raise
 
 
 def run(args, mode, state_root):
@@ -174,7 +197,11 @@ def run(args, mode, state_root):
         elif kind == "purge":
             shutil.rmtree(what, ignore_errors=True)
         else:
-            apply_rule(what[0], what[1])
+            try:
+                apply_rule(what[0], what[1])
+            except (OSError, ValueError) as e:
+                failed += 1
+                print(f"failed: {what[0]}: {e}")
     if not uninstall and any(k == "run" for k, _ in plan):
         print("start a new session in each agent; check with `/parsimony:status` (Codex: "
               "`$parsimony:status`, after trusting its hooks), or `parsimony doctor`")

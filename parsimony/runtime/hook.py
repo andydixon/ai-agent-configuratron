@@ -64,9 +64,14 @@ def _compress(host, payload, ctx, env):
         if not found:
             return {}
         from ..compression import posthoc
+        from . import hosts
+        # Claude Code reports a non-zero exit as PostToolUseFailure, but a success only says the
+        # last command in a pipeline exited 0 (`pytest | tail` "succeeds" when pytest fails):
+        # 0 when that status covers the command's work, else None (unknown) for the engine.
+        code = hosts.claude_success_code("Bash", {"command": found[0]},
+                                         payload.get("tool_response"))
         done = posthoc.compress_finished(
-            # Claude Code sends a non-zero exit as PostToolUseFailure, so this one exited 0.
-            found[0], found[1], exit_code=0, session_id=host.session_id(payload),
+            found[0], found[1], exit_code=code, session_id=host.session_id(payload),
             platform=host.name, settings=ctx.config.compression_overrides())
         return host.replace_output(payload, done[0]) if done else {}
     except Exception:

@@ -115,7 +115,7 @@ Defaults, in `~/.parsimony/config.json` (user), a repository's `.parsimony.json`
 | `diagnostics` | `off` | `on` keeps redacted failing-run snapshots, 24 hours and 100 runs by default (at most 168 hours, 1,000 runs) |
 | `compression.<setting>` | | The engine's tuning, for example `compression.max_output_bytes` |
 
-Precedence, lowest first: defaults, your user file, the repository's `.parsimony.json`, the repository settings written by `parsimony config set`, then the environment. A repository's `.parsimony.json` comes with the code you clone, so it is trusted only with safe settings. It cannot turn on model calls, retention, automatic tool removal or compression tuning; such keys are ignored and reported. `PARSIMONY_DISABLE=1` turns everything off.
+Precedence, lowest first: defaults, your user file, the repository's `.parsimony.json`, the repository settings written by `parsimony config set`, then the environment. A repository's `.parsimony.json` comes with the code you clone, so it may only make Parsimony do less than your own settings, and add tool-pruning protections. It cannot turn on model calls, retention, automatic tool removal or anything you turned off, and cannot tune compression; such keys are ignored and reported. `PARSIMONY_DISABLE=1` turns everything off.
 
 ## Documentation
 

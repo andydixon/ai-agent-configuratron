@@ -40,3 +40,24 @@ def test_statusline_prints_one_line(tmp_path):
                        env=dict(os.environ, PARSIMONY_HOME=str(tmp_path / "home")))
     assert r.returncode == 0
     assert r.stdout.startswith("parsimony full") and r.stdout.count("\n") == 1
+
+
+def test_benchmark_corpus_and_dry_run(tmp_path):
+    assert parsimony(tmp_path, "benchmark", "--corpus", "--json").returncode == 0
+    marker = tmp_path / "ran"
+    r = parsimony(tmp_path, "benchmark", "--dry-run", "--", "touch", str(marker))
+    assert r.returncode == 0, r.stderr
+    assert not marker.exists()                       # --dry-run is honoured, not run
+
+
+def test_loops_and_stats_survive_damaged_state(tmp_path):
+    for cmd in ("loops", "stats"):
+        assert parsimony(tmp_path, "--host", "claude", cmd).returncode == 0
+    for f in (tmp_path / "home").rglob("*"):
+        if f.is_dir() and f.name == "claude":
+            (f / "events.jsonl").write_text('5\n{"kind":"nudge","at":"x"}\n'
+                                             '{"kind":"inject","chars":"12"}\n')
+            (f / "ledger.jsonl").write_text('[1]\n')
+    for cmd in ("loops", "stats"):
+        r = parsimony(tmp_path, "--host", "claude", cmd)
+        assert r.returncode == 0, r.stderr

@@ -118,3 +118,18 @@ def test_a_compression_error_keeps_the_rest_of_the_answer(env, repo, monkeypatch
         raise RuntimeError("boom")
     monkeypatch.setattr(posthoc, "compress_finished", boom)
     assert replaced(call(env, bash(repo, "git diff --stat", STAT))) is None
+
+
+def test_a_pipeline_whose_status_hides_the_command_is_not_treated_as_passing(env, repo,
+                                                                            monkeypatch):
+    from parsimony.compression import posthoc
+    seen = []
+    real = posthoc.compress_finished
+
+    def spy(command, output, **kw):
+        seen.append(kw["exit_code"])
+        return real(command, output, **kw)
+    monkeypatch.setattr(posthoc, "compress_finished", spy)
+    call(env, bash(repo, "pytest -v", PYTEST))
+    call(env, bash(repo, "pytest -v 2>&1 | tail -n 400", PYTEST))
+    assert seen == [0, None]

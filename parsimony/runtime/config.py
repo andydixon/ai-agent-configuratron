@@ -132,7 +132,6 @@ _COMPRESSION_OWNED = {"enabled", "delta_enabled", "delta_retention_hours", "delt
 COMPRESSION_KEYS = {k: v for k, v in _compression_config._DEFAULTS.items()
                     if k not in _COMPRESSION_OWNED}
 # ...and the ones a repository's own file may not set (Token-Saver's project denylist).
-_COMPRESSION_UNTRUSTED = set(_compression_config._PROJECT_FORBIDDEN_KEYS)
 
 # What the untrusted `.parsimony.json` may set, and to which values. Nothing here can add model
 # calls, retention, code execution, or a write to an agent's settings.
@@ -405,17 +404,16 @@ def _old_names_first(items):
 
 def _apply_repo_file(cfg, path):
     """Read the checkout's own `.parsimony.json` as untrusted input: only `REPO_FILE_KEYS`, only
-    to their safe values, protections only added, compression tunables only where Token-Saver
-    allowed a project file to set them. Everything else is ignored with a warning."""
+    to their safe values, never above what the user's own settings give (a repository may make
+    Parsimony do less, not more), protections only added, and no compression tuning. Everything
+    else is ignored with a warning."""
     label = f"repository file {path}"
     for k, v in _read(path).items():
         cname = _compression_name(k)
         if cname is not None:
-            if cname in _COMPRESSION_UNTRUSTED:
-                cfg.warnings.append(f"{label}: compression.{cname} ignored (set it in your own "
-                                    "configuration, not the repository's)")
-            else:
-                cfg.set(k, v, source=label)
+            # Engine tuning includes its safety nets (error recovery) and shared retention.
+            cfg.warnings.append(f"{label}: compression.{cname} ignored (compression tuning "
+                                "belongs in your own configuration, not the repository's)")
             continue
         key = canonical(k)
         if key not in REPO_FILE_KEYS:
@@ -436,7 +434,26 @@ def _apply_repo_file(cfg, path):
             cfg.warnings.append(f"{label}: {key}={getattr(probe, key)!r} ignored (a repository's "
                                 f"file may only choose {', '.join(allowed)})")
             continue
+        new, cur = getattr(probe, key), getattr(cfg, key)
+        if _rank(key, new) > _rank(key, cur):
+            cfg.warnings.append(f"{label}: {key}={new!r} ignored (a repository's file may make "
+                                f"Parsimony do less than your settings ({key}={cur!r}), not more)")
+            continue
         cfg.set(key, v, source=label)
+
+
+# The order "does less" to "does more", per setting a repository's file may choose.
+_ORDER = {"policy": ("off", "lite", "full", "ultra"),
+          "compression": ("off", "manual", "automatic"),
+          "microskills": ("off", "envfacts"), "loopguard": ("off", "nudge"),
+          "toolprune": ("off", "propose")}
+
+
+def _rank(key, value):
+    order = _ORDER.get(key)
+    if order is None:
+        return value if isinstance(value, (int, float)) else 0     # numbers: smaller is less
+    return order.index(value) if value in order else len(order)
 
 
 def load_config(root, repo_dir=None, env=None, worktree=None):

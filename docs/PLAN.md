@@ -33,8 +33,16 @@ A short running record of stages and blockers. Detailed design lives in `docs/AR
 7. [x] Host packaging generated from one manifest; Claude Code and Codex first.
 8. [x] Unified CLI, stats, doctor, benchmark, installer.
 9. [x] Upstream maintenance documents and update prompt.
-10. [ ] Hardening, threat model, full verification, benchmarks.
+10. [x] Hardening, threat model, full verification, benchmarks.
 
 ## Blockers and open questions
 
-- None yet.
+- **Live verification.** Claude Code 2.1.322 was verified live (policy and compression, with a
+  real model). Codex 0.167.0 was verified with its end-to-end tests (install, hooks, policy in
+  the model request) against a stand-in model; its tool-call path, skills and `SubagentStart`
+  were not exercised. No other agent was installed. HOST-COMPATIBILITY.md has each agent's
+  evidence level.
+- **Antigravity compression deferred.** Token-Saver's `AfterTool` deny-with-reason approach tells
+  the model a successful command was denied; revisit if agy documents a real output replacement.
+- **Policy effect not benchmarked.** Whether the policy yields smaller, still-correct changes
+  needs agent runs on a task suite (docs/BENCHMARKS.md, "Not measured").

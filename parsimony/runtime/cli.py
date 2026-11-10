@@ -971,7 +971,7 @@ def cmd_loops(args):
     ctx = _ctx(args)
     cfg = ctx.config
     env_tracker = loopguard.load_envelope(ctx.store, cfg.loopguard_aggr, cfg.loopguard_thresholds)
-    events = [e for e in ctx.store.read_lines("events.jsonl")
+    events = [e for e in _records(ctx.store, "events.jsonl")
               if e.get("kind") in ("nudge", "abort")][-args.limit:]
     if args.json:
         print(json.dumps({"loopguard": cfg.loopguard, "judge": cfg.loopguard_judge,
@@ -984,7 +984,7 @@ def cmd_loops(args):
     if not events:
         print("no redirects or notices in this repository")
     for e in events:
-        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(e.get("at", 0)))
+        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(_num(e.get("at"))))
         what = "redirect" if e["kind"] == "nudge" else "still-stuck notice"
         print(f"  {when}  {what} after {e.get('tool_calls', '?')} tool calls: "
               f"{e.get('reason', '')}")
@@ -996,12 +996,12 @@ def cmd_stats(args):
     repository's sessions, injected context and loop-guard actions."""
     from ..compression import stats as cstats
     ctx = _ctx(args)
-    ledger = accounting.summarize(ctx.store.read_lines("ledger.jsonl"))
-    events = ctx.store.read_lines("events.jsonl")
+    ledger = accounting.summarize(_records(ctx.store, "ledger.jsonl"))
+    events = _records(ctx.store, "events.jsonl")
     injected = [e for e in events if e.get("kind") == "inject"]
     here = {"sessions": ledger["sessions"], "overhead_tokens": ledger["overhead_tokens"],
             "context_injections": len(injected),
-            "context_chars": sum(e.get("chars", 0) for e in injected),
+            "context_chars": sum(_num(e.get("chars")) for e in injected),
             "redirects": ledger["nudges"]}
     if args.json:
         import contextlib
@@ -1029,13 +1029,33 @@ def cmd_benchmark(args):
     """Compression measured on the bundled corpus (`--corpus`, the default), or on one command,
     which is run for real unless `--dry-run`. Model-level comparisons are out of scope here:
     see docs/BENCHMARKS.md."""
-    if not args.argv or args.argv == ["--corpus"]:
+    import shlex
+    argv = list(args.argv)
+    flags = [a for a in argv if a in ("--dry-run", "--show-removed", "--corpus", "--json")]
+    argv = [a for a in argv if a not in flags]
+    flags += [f for f, on in (("--dry-run", args.dry_run), ("--show-removed", args.show_removed))
+              if on]
+    if argv[:1] == ["--"]:
+        argv = argv[1:]
+    as_json = args.json or "--json" in flags
+    if not argv:
         from ..compression import audit
-        return audit.main(["--json"] if args.json else [])
+        return audit.main(["--json"] if as_json else [])
     from ..compression import cli as ccli
-    sys.argv = ["parsimony compression", "benchmark", " ".join(args.argv)] + \
-        (["--format", "json"] if args.json else [])
+    command = argv[0] if len(argv) == 1 else shlex.join(argv)
+    sys.argv = (["parsimony compression", "benchmark", command]
+                + [f for f in flags if f in ("--dry-run", "--show-removed")]
+                + (["--format", "json"] if as_json else []))
     return ccli.main()
+
+
+def _records(store, name):
+    """A state file's records, skipping lines that are not objects (a damaged file)."""
+    return [r for r in store.read_lines(name) if isinstance(r, dict)]
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else 0
 
 
 def cmd_install(args):
@@ -1150,6 +1170,9 @@ def build_parser():
     p.set_defaults(fn=cmd_stats)
     p = add("benchmark")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--corpus", action="store_true", help="the bundled corpus (the default)")
+    p.add_argument("--dry-run", action="store_true", help="show the processor; run nothing")
+    p.add_argument("--show-removed", action="store_true")
     p.add_argument("argv", nargs=argparse.REMAINDER, help="--corpus (default) or a command")
     p.set_defaults(fn=cmd_benchmark)
     add("statusline").set_defaults(fn=cmd_statusline)

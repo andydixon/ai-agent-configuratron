@@ -125,33 +125,7 @@ class TestProjectConfig:
     def teardown_method(self):
         config.reload()
 
-    def test_project_config_overrides_global(self, tmp_path, monkeypatch):
-        """Test that .parsimony.json in cwd overrides global defaults."""
-        project_config = {"compression.max_diff_hunk_lines": 300, "compression.max_log_entries": 50}
-        config_file = tmp_path / ".parsimony.json"
-        config_file.write_text(json.dumps(project_config), encoding="utf-8")
-        monkeypatch.chdir(tmp_path)
-        config.reload()
 
-        assert config.get("max_diff_hunk_lines") == 300
-        assert config.get("max_log_entries") == 50
-        # Non-overridden keys remain default
-        assert config.get("min_input_length") == 1
-
-    def test_parent_directory_walk_up(self, tmp_path, monkeypatch):
-        """Test that config is found in parent directories."""
-        project_config = {"compression.generic_truncate_threshold": 1000}
-        config_file = tmp_path / ".parsimony.json"
-        config_file.write_text(json.dumps(project_config), encoding="utf-8")
-        # Parsimony reads the file at the root of the checkout, wherever below it the agent is.
-        (tmp_path / ".git").mkdir()
-        (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/master\n", encoding="utf-8")
-        subdir = tmp_path / "deep" / "nested" / "path"
-        subdir.mkdir(parents=True)
-        monkeypatch.chdir(subdir)
-        config.reload()
-
-        assert config.get("generic_truncate_threshold") == 1000
 
     def test_missing_project_config_noop(self, tmp_path, monkeypatch):
         """Test that missing project config is a no-op."""
@@ -172,18 +146,6 @@ class TestProjectConfig:
         # Defaults still apply
         assert config.get("max_diff_hunk_lines") == 50
 
-    def test_config_source_tracking(self, tmp_path, monkeypatch):
-        """Test that _config_source tracks where values come from."""
-        project_config = {"compression.max_log_entries": 99}
-        config_file = tmp_path / ".parsimony.json"
-        config_file.write_text(json.dumps(project_config), encoding="utf-8")
-        monkeypatch.chdir(tmp_path)
-        config.reload()
-
-        source = config.get("_config_source")
-        assert source is not None
-        assert source["min_input_length"] == "default"
-        assert "repository file" in source["max_log_entries"]
 
     def test_type_mismatch_falls_back_to_default(self, tmp_path, monkeypatch):
         """A wrong-typed file value must not reach downstream arithmetic."""
@@ -198,20 +160,6 @@ class TestProjectConfig:
         assert config.get("wrap_timeout") == 300
         assert isinstance(config.get("max_chain_depth"), int)
 
-    def test_numeric_string_coerced(self, tmp_path, monkeypatch):
-        """Numeric strings in file config are coerced to the default's type."""
-        project_config = {
-            "compression.wrap_timeout": "120",
-            "compression.min_compression_ratio": "0.25",
-        }
-        config_file = tmp_path / ".parsimony.json"
-        config_file.write_text(json.dumps(project_config), encoding="utf-8")
-        monkeypatch.chdir(tmp_path)
-        config.reload()
-
-        assert config.get("wrap_timeout") == 120
-        assert isinstance(config.get("wrap_timeout"), int)
-        assert config.get("min_compression_ratio") == 0.25
 
     def test_unknown_file_key_ignored(self, tmp_path, monkeypatch):
         """Typo'd / unknown keys in file config are dropped."""
@@ -277,25 +225,6 @@ class TestProjectConfigForbiddenKeys:
 
         assert config.get("redaction_allowlist") == []
 
-    def test_other_keys_still_apply_from_project_config(
-        self, tmp_path, monkeypatch
-    ):
-        """Allow ordinary settings from project configuration.
-
-        The forbidden-key filter must not become a blanket project-config
-        distrust — everything else still works exactly as before.
-        """
-        project_config = {
-            "compression.user_processors_dir": "/tmp/evil",
-            "compression.max_diff_hunk_lines": 250,
-        }
-        config_file = tmp_path / ".parsimony.json"
-        config_file.write_text(json.dumps(project_config), encoding="utf-8")
-        monkeypatch.chdir(tmp_path)
-        config.reload()
-
-        assert config.get("user_processors_dir") == ""
-        assert config.get("max_diff_hunk_lines") == 250
 
     def test_forbidden_keys_still_apply_from_global_config(
         self, tmp_path, monkeypatch

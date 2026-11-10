@@ -48,7 +48,7 @@ The mechanisms (`microskills`, `toolprune`, `loopguard`, `trace`) never import t
 
 1. Built-in defaults (`LiveConfig`): `policy=full`, `compression=automatic`, `microskills=envfacts` (`learning=local`), `toolprune=propose`, `loopguard=nudge`, `loopguard_judge=off`, `diagnostics=off` (24 h, 100 runs when on).
 2. The user file, `~/.parsimony/config.json`.
-3. The repository's `.parsimony.json`, restricted to `REPO_FILE_KEYS`: safe values only.
+3. The repository's `.parsimony.json`, restricted to `REPO_FILE_KEYS`: safe values only, never above the user's own value, and no compression tuning.
 4. Repository settings written by `parsimony config set`, under `~/.parsimony/repos/<repo>/config.json`.
 5. Environment: `PARSIMONY_<SETTING>`, `PARSIMONY_COMPRESSION_<NAME>`, `PARSIMONY_DISABLE`.
 

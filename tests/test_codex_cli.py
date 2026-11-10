@@ -77,7 +77,7 @@ def test_codex_installs_the_plugin_and_its_copy_finds_the_package(tmp_path):
     found = [p for p in bootstrap._marketplace_sources(copy)
              if os.path.isdir(p) and os.path.samefile(p, REPO)]
     assert found, (source, bootstrap._marketplace_sources(copy))
-    out = subprocess.run(SH + [os.path.join(copy, "scripts", "te"), "doctor"],
+    out = subprocess.run(SH + [os.path.join(copy, "scripts", "parsimony"), "doctor"],
                          capture_output=True, text=True, timeout=60, cwd=str(tmp_path), env=env)
     assert out.returncode == 0 and "python" in out.stdout, (source, out.stderr[-1000:])
 
@@ -159,6 +159,9 @@ def test_a_codex_session_runs_the_hooks_and_is_learned_from(tmp_path, model):
         if "hook" in line.lower():
             print(f"codex: {line}")
     assert ("POST", "/v1/responses") in _Model.requests, (out.stdout[-1000:], out.stderr[-2000:])
+    # Parsimony's SessionStart context reached the model: the coding policy is in the request.
+    sent = [s for b in _Model.bodies for s in _strings(json.loads(b))]
+    assert any("PARSIMONY POLICY ACTIVE (level: full)" in s for s in sent)
 
     root = env["PARSIMONY_HOME"]
     errors = os.path.join(root, "errors.log")

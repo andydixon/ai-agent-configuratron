@@ -38,7 +38,7 @@ Nothing here is claimed beyond that.
 
 - **Version examined: 0.167.0** (installed locally). Strings in the binary show that `updatedInput` without `permissionDecision: "allow"` is an error, and that `PostToolUse` output replacement is accepted only for MCP tools (`updatedMCPToolOutput`). So Codex gets `parsimony run` and the master skill tells the model when to use it.
 - **Tested**: `parsimony run` keeps exit status, quoting and output, and works when the state directory is read-only (Codex's sandbox): output and exit status are unchanged and nothing is printed about the failed write. The `SubagentStart` answer has the documented shape.
-- **Not yet verified live** for Parsimony: hooks, `$parsimony:*` skills and `SubagentStart` delivery in a real Codex session.
+- **Verified live on 0.167.0** (2026-11-10), with `PARSIMONY_CODEX_E2E=1 pytest tests/test_codex_cli.py`. Codex installed the plugin from the marketplace, as the README says, and its install copy found the package. A `codex exec` session ran `SessionStart`, `UserPromptSubmit` and `Stop`, and the session was folded into what is learned. The request Codex sent to the model contained the coding policy. The model was a local stand-in that gives a canned answer (temporary `CODEX_HOME`, no account, no model call), so tool calls, `$parsimony:*` skills and `SubagentStart` were not exercised.
 - **Inherited**: TokenEconomizer verified hooks, skills and tool pruning on 0.153.1 to 0.164.0. Codex before 0.141.0 runs no plugin hooks.
 
 ### Copilot CLI, Pi, Grok Build, opencode, Hermes Agent, Cursor Agent, Antigravity CLI

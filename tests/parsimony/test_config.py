@@ -28,13 +28,14 @@ def test_precedence_user_then_repository_then_environment(tmp_path):
     root, repo_state, tree = tmp_path / "root", tmp_path / "state", tmp_path / "tree"
     _write(str(root / "config.json"), {"policy": "lite", "loopguard_aggr": "aggressive",
                                        "compression.max_log_entries": 5})
-    _write(str(tree / REPO_FILE), {"policy": "ultra", "compression.max_log_entries": 7})
+    _write(str(tree / REPO_FILE), {"policy": "off", "compression.max_log_entries": 7})
+    cfg = load_config(str(root), str(repo_state), env={}, worktree=str(tree))
+    assert cfg.policy == "off"                        # the repository's file, over the user's
+    assert cfg.compression_settings["max_log_entries"] == 5    # no tuning from a repository
     _write(str(repo_state / "config.json"), {"policy": "full"})
     cfg = load_config(str(root), str(repo_state), env={}, worktree=str(tree))
     assert cfg.policy == "full"                       # the person's per-repository choice
     assert cfg.loopguard_aggr == "aggressive"         # from the user file, untouched
-    assert cfg.compression_settings["max_log_entries"] == 7
-    assert "repository file" in cfg.sources["compression.max_log_entries"]
     cfg = load_config(str(root), str(repo_state), env={"PARSIMONY_POLICY": "off"},
                       worktree=str(tree))
     assert cfg.policy == "off" and cfg.sources["policy"] == "PARSIMONY_POLICY"
@@ -54,6 +55,8 @@ def test_precedence_user_then_repository_then_environment(tmp_path):
     ("compression.redaction_allowlist", ["*"]),
     ("compression.disabled_processors", ["generic"]),
     ("compression.user_processors_dir", "/tmp/evil"),
+    ("compression.recover_critical_lines", 0),  # the error-recovery safety net
+    ("compression.db_prune_days", 0),          # shared savings retention
 ])
 def test_a_repository_file_cannot_add_cost_retention_execution_or_writes(tmp_path, key, value):
     tree = tmp_path / "tree"
@@ -69,13 +72,13 @@ def test_a_repository_file_cannot_add_cost_retention_execution_or_writes(tmp_pat
 
 def test_a_repository_file_may_choose_safer_or_neutral_settings(tmp_path):
     tree = tmp_path / "tree"
-    _write(str(tree / REPO_FILE), {"policy": "ultra", "compression": "off", "learning": "off",
+    _write(str(tree / REPO_FILE), {"policy": "lite", "compression": "off", "learning": "off",
                                    "loopguard": "off", "toolprune_protect": ["mcp__db__*"]})
     root = tmp_path / "root"
     _write(str(root / "config.json"), {"toolprune_protect": ["Bash"]})
     cfg = load_config(str(root), env={}, worktree=str(tree))
     assert (cfg.policy, cfg.compression, cfg.microskills, cfg.loopguard) == (
-        "ultra", "off", "off", "off")
+        "lite", "off", "off", "off")
     assert cfg.toolprune_protect == ["Bash", "mcp__db__*"]     # protections only ever add
     assert not cfg.warnings
 
@@ -156,3 +159,15 @@ def test_the_loop_judge_makes_no_model_call_unless_asked(monkeypatch):
                       judge.NoVerdict)
     assert not started
     assert controller.LiveController._judge(ctl("on"), {}, object()) == "judge"
+
+
+def test_a_repository_file_may_only_make_parsimony_do_less(tmp_path):
+    tree, root = tmp_path / "tree", tmp_path / "root"
+    _write(str(root / "config.json"), {"policy": "lite", "compression": "manual",
+                                       "learning": "off", "microskills_max_facts": 3})
+    _write(str(tree / REPO_FILE), {"policy": "ultra", "compression": "automatic",
+                                   "learning": "local", "microskills_max_facts": 9})
+    cfg = load_config(str(root), env={}, worktree=str(tree))
+    assert (cfg.policy, cfg.compression, cfg.microskills, cfg.microskills_max_facts) == (
+        "lite", "manual", "off", 3)
+    assert len(cfg.warnings) == 4

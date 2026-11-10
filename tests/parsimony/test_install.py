@@ -1,6 +1,7 @@
 """`parsimony install` / `uninstall`: plans first, rule files that never touch text that is not
 Parsimony's, and no agent command without `--yes`."""
 import argparse
+import os
 
 import pytest
 
@@ -76,3 +77,36 @@ def test_purge_only_when_asked(tmp_path):
 def test_agents_without_a_plugin_command_get_instructions(tmp_path, agent, capsys):
     install.run(args(tmp_path, agent=[agent]), "full", "x")
     assert "run yourself:" in capsys.readouterr().out
+
+
+def test_malformed_markers_are_refused_not_guessed():
+    for text in (f"{rules.BEGIN}\nmine\n", f"mine\n{rules.END}\n",
+                 f"{rules.END}\n{rules.BEGIN}\n", f"{rules.BEGIN}{rules.END}{rules.BEGIN}{rules.END}"):
+        with pytest.raises(ValueError):
+            rules.merge(text, "full", "0")
+
+
+@pytest.mark.parametrize("planted", ["AGENTS.md", ".cursor"])
+def test_symbolic_links_in_a_project_are_refused(tmp_path, planted):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret").write_text("token\n")
+    project = tmp_path / "project"
+    project.mkdir()
+    target = outside / "secret" if planted == "AGENTS.md" else outside
+    os.symlink(target, project / planted)
+    tool = "agents" if planted == "AGENTS.md" else "cursor"
+    assert install.run(args(project, rules=[tool], yes=True), "full", "x") == 1
+    assert (outside / "secret").read_text() == "token\n"
+    assert sorted(os.listdir(outside)) == ["secret"]
+
+
+def test_a_planted_temporary_file_link_is_not_followed(tmp_path):
+    victim = tmp_path / "victim"
+    victim.write_text("keep\n")
+    project = tmp_path / "project"
+    project.mkdir()
+    os.symlink(victim, project / "AGENTS.md.parsimony-tmp")
+    assert install.run(args(project, rules=["agents"], yes=True), "full", "x") == 0
+    assert victim.read_text() == "keep\n"
+    assert rules.BEGIN in (project / "AGENTS.md").read_text()

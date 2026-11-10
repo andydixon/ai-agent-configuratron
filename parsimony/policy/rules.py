@@ -43,13 +43,19 @@ def standalone(tool, mode, version):
 
 def merge(existing, mode, version):
     """`existing` (a shared file such as AGENTS.md) with Parsimony's section replaced, added,
-    or (for `off`) removed. Text outside the markers is never changed."""
+    or (for `off`) removed. Text outside the markers is never changed. ValueError when the
+    markers are malformed (one without the other, repeated, or out of order)."""
     existing = existing or ""
-    if BEGIN in existing and END in existing.split(BEGIN, 1)[1]:
+    nb, ne = existing.count(BEGIN), existing.count(END)
+    if (nb, ne) == (1, 1) and existing.index(BEGIN) < existing.index(END):
         before, rest = existing.split(BEGIN, 1)
         after = rest.split(END, 1)[1]
-    else:
+    elif nb == ne == 0:
         before, after = existing, ""
+    else:
+        # Guessing which text is ours could delete the user's; let them fix the file.
+        raise ValueError(f"Parsimony's markers ({BEGIN} ... {END}) are missing, repeated or out "
+                         "of order; fix them by hand first")
     section = body(mode, version)
     if not section:
         return (before.rstrip("\n") + "\n" + after.lstrip("\n")).strip("\n") + "\n" \
