@@ -42,6 +42,44 @@ programs. They receive argument arrays, the caller's working repository and
 their own source root. Their dependencies, state and network behaviour remain
 upstream-specific; they do not replace Parsimony's configuration or lifecycle.
 
+```mermaid
+flowchart TD
+    U[User or agent] --> R[Shared Skillmaster router]
+    U --> C[Catalog CLI]
+    R --> C
+    C --> J[catalog.json]
+    C --> I[show or path]
+    I --> S[Preserved source and resources]
+    C --> V[verify listed bytes]
+    V --> M[snapshot.json]
+    V --> S
+    C --> E[Explicit ecc or exec]
+    E --> P[Child process in target repository]
+    P --> O[Upstream dependencies, services and state]
+```
+
+The source root identifies where instructions and helpers live; the target
+working directory identifies which project a selected tool operates on.
+These must not be conflated. The bridge changes source-root variables only in
+the child environment and does not rewrite arbitrary paths in a workflow.
+
+The catalog module's internal entry points are:
+
+| Function | Contract |
+|---|---|
+| `catalog()` | Read and return the catalog's entry list |
+| `search(query, source, kind)` | Filter entries by optional source/kind and all query substrings |
+| `resolve(identifier)` | Resolve an exact ID first, otherwise a unique bare name; raise `ValueError` for absence or ambiguity |
+| `resource_path(relative)` | Resolve an existing file within the source tree; reject escaping or missing paths |
+| `verify()` | Return descriptions of listed resources whose bytes are changed or missing |
+| `execute(path, source, argv, cwd)` | Launch through a supported interpreter, inherit I/O and return the normalised child status; caller must supply a validated script path |
+| `main(argv, cwd)` | Parse catalog actions and enforce their reading/execution distinction |
+
+These helpers are implementation interfaces, not a separately versioned public
+SDK. Resource schemas, importer behaviour and release validation are detailed
+in [SKILLMASTER-MAINTENANCE.md](SKILLMASTER-MAINTENANCE.md). Full workflow
+instructions are reached through the [generated catalog](SKILLMASTER-CATALOG.md).
+
 ## One hook call
 
 1. **Launch.** The agent runs `plugin/scripts/parsimony-hook` (with `--host` where the payload does not identify the agent). The launcher finds Python 3.10+ and runs `bootstrap.py`, which sets umask 077, finds the package (in the checkout, the bundle's `lib/`, or the marketplace the agent installed from) and calls `runtime.hook.main`. Any failure prints `{}`.

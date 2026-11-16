@@ -1,5 +1,11 @@
 # Skillmaster integration review
 
+For operating instructions, read the [Skillmaster guide](SKILLMASTER.md).
+The [complete catalog](SKILLMASTER-CATALOG.md) links all components to their
+source, and the [maintenance guide](SKILLMASTER-MAINTENANCE.md) documents
+schemas, update limitations and distribution checks. This document records
+the integration review and its evidence.
+
 The import reviewed the structure, manifests, skill entry points, execution
 entry points, hooks, dependency declarations and packaging of all three local
 collections. A byte inventory covers every retained file. This is an

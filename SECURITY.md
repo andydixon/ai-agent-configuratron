@@ -2,6 +2,11 @@
 
 Parsimony runs inside your coding agent, on every session start, prompt, tool result and session end. It sees your prompts, your commands' output and your repositories, and it can add text to what the model reads. This document says what it protects, from whom, how, and where the limits are.
 
+The automatic optimisation runtime and explicitly invoked Skillmaster tools
+have different execution boundaries. The invariants below describe the
+runtime. The [Skillmaster section](#skillmaster-workflows-and-optional-tools)
+describes what changes when the user chooses an upstream workflow or program.
+
 ## Reporting a vulnerability
 
 Please report security problems privately to the maintainers rather than in a public issue. Include the agent and version, Parsimony's version (`parsimony --version`) and commit, and a minimal reproduction.
@@ -42,7 +47,53 @@ These are the invariants. Each has tests, named in brackets.
 
 ## Known limitations
 
+The following limitations describe the optimisation runtime. The optional
+upstream-tool boundary is described separately below.
+
 - On agents whose hooks cannot replace a tool's output (Codex, Copilot CLI and others), compression happens only when the agent itself runs `parsimony run -- <command>`.
 - Python files in `~/.parsimony/compression/processors/` are loaded as extra compression processors in every hook, as Token-Saver did with its own folder. They are your code, inside the private state root; no configuration can point it elsewhere (`user_processors_dir` is not offered as a setting).
 - The audit log keeps command lines (not output) for up to the engine's retention period.
 - Upstream code was adapted, not rewritten; its own security properties were reviewed for the paths Parsimony uses (hooks, configuration, compression, installers), not line by line.
+
+## Skillmaster workflows and optional tools
+
+The catalog's `list`, `search`, `show`, `path` and `verify` actions inspect
+local resources. They do not register imported hooks, run a skill's procedure,
+install dependencies or configure MCP servers. Imported instructions remain
+subject to the user's task scope and the host's permissions. A source document
+claiming an action is mandatory does not create authorisation for unrelated
+publishing, installation, commits, external messages or credential access.
+
+The explicit `skillmaster ecc` and `skillmaster exec` actions launch upstream
+programs. The bridge passes argument arrays without a shell wrapper and checks
+catalog resource containment. `exec` accepts script entries, rather than
+executing a skill or agent document. The child inherits ordinary process
+permissions, terminal input/output and environment, with source-root variables
+set as documented in the [user guide](docs/SKILLMASTER.md).
+
+This is not a sandbox. A chosen upstream program can launch its own shell,
+call services or models, read credentials, change the target project or host
+settings, or write upstream-specific state. Such behaviour is not governed by
+Parsimony's runtime retention, no-network default or session accounting. It
+can also modify the bundled source tree if the process has write access.
+`PARSIMONY_DISABLE=1` does not block explicit tool execution.
+
+Review the selected workflow or script and its prerequisites before use. The
+upstream snapshots received a structural integration review, not a complete
+line-by-line audit of every retained implementation. Host-specific instructions
+and optional services have not all been exercised. Existing nested licences
+are preserved, but missing root notices and Andy's absent licence declaration
+remain recorded in [sources and licences](docs/SOURCES_AND_LICENCES.md).
+
+`skillmaster verify` detects a missing or changed listed resource by comparing
+its bytes with `snapshot.json`. It does not authenticate the publisher, prove
+behaviour safe, enumerate every extra file or enforce executable permissions.
+Someone who can replace both resources and inventory can replace the hashes.
+Treat the Git history, source review and distribution channel as part of the
+trust decision.
+
+Learned-fact retirement has a separate storage boundary: `learn forget`
+stops future injection and records the retired fact for restoration. Its text
+can remain in the saved state, earlier model context and original session logs.
+It is not secure deletion. Diagnostic clearing and upstream memory facilities
+have their own lifecycles.

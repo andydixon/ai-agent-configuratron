@@ -110,4 +110,7 @@ Integration boundaries that need their own tests when touched: compression must 
 3. UPSTREAM-MAP.md: the mechanism tables, including what was rejected or deferred and why.
 4. HOST-COMPATIBILITY.md if host behaviour changed, with the evidence level.
 5. BENCHMARKS.md if compression results changed.
-6. Commit in small groups, one per upstream change or subsystem, with British English messages. Never force-push or rewrite history.
+6. Regenerate documentation with `python scripts/document_reference.py`; check
+   it with `--check` after parser, resolver or catalog changes. Update human
+   command/configuration guides when semantics change.
+7. Commit in small groups, one per upstream change or subsystem, with British English messages. Never force-push or rewrite history.

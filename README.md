@@ -12,6 +12,9 @@ It combines and adapts three open-source projects:
 
 What came from where, and what changed, is in [docs/UPSTREAM-MAP.md](docs/UPSTREAM-MAP.md).
 
+**Documentation:** [start here](docs/README.md), [command guide](docs/COMMANDS.md),
+[Skillmaster guide](docs/SKILLMASTER.md), [complete catalog](docs/SKILLMASTER-CATALOG.md).
+
 ## What it does
 
 - **Coding policy.** At the start of each session, and in each subagent, the agent is told to write the smallest change that solves the whole problem: reuse what exists, add no speculative code, never cut validation, security or error handling, test non-trivial logic, and report what was verified. Levels: `lite`, `full` (default), `ultra`, `off`. Switch for one session with `/parsimony:mode ultra`, or save a default with `/parsimony:mode default lite`.
@@ -49,8 +52,12 @@ through `skillmaster ecc`; individual catalogued scripts through
 dependencies, external services or host features. No upstream hooks, MCP
 servers, installers, rule files or auto-updaters are registered automatically.
 
-See [the integration review](docs/SKILLMASTER-INTEGRATION.md) for the source
-inventory, compatibility boundaries, missing source files and licence notices.
+Read the [Skillmaster user guide](docs/SKILLMASTER.md) for IDs, filtering,
+resource paths, optional tool invocation and exit statuses. The
+[complete catalog](docs/SKILLMASTER-CATALOG.md) links every discoverable
+component to its source. The [integration review](docs/SKILLMASTER-INTEGRATION.md)
+records compatibility boundaries, missing source files and licence notices;
+the [maintenance guide](docs/SKILLMASTER-MAINTENANCE.md) covers reviewed updates.
 
 ## Install
 
@@ -154,10 +161,19 @@ Defaults, in `~/.parsimony/config.json` (user), a repository's `.parsimony.json`
 | `diagnostics` | `off` | `on` keeps redacted failing-run snapshots, 24 hours and 100 runs by default (at most 168 hours, 1,000 runs) |
 | `compression.<setting>` | | The engine's tuning, for example `compression.max_output_bytes` |
 
-Precedence, lowest first: defaults, your user file, the repository's `.parsimony.json`, the repository settings written by `parsimony config set`, then the environment. A repository's `.parsimony.json` comes with the code you clone, so it may only make Parsimony do less than your own settings, and add tool-pruning protections. It cannot turn on model calls, retention, automatic tool removal or anything you turned off, and cannot tune compression; such keys are ignored and reported. `PARSIMONY_DISABLE=1` turns everything off.
+Precedence, lowest first: defaults, your user file, the repository's `.parsimony.json`, the repository settings written by `parsimony config set`, then the environment. A repository's `.parsimony.json` comes with the code you clone, so it may only make Parsimony do less than your own settings, and add tool-pruning protections. It cannot turn on model calls, retention, automatic tool removal or anything you turned off, and cannot tune compression; such keys are ignored and reported. `PARSIMONY_DISABLE=1` disables the optimisation runtime; it does not block explicit CLI commands or optional upstream tools.
+
+The [configuration guide](docs/CONFIGURATION.md) explains the controls and
+the [generated reference](docs/CONFIGURATION-REFERENCE.md) lists every default,
+allowed choice, threshold, compression key and recognised environment mapping.
 
 ## Documentation
 
+- [docs/README.md](docs/README.md): documentation index and reading paths
+- [docs/COMMANDS.md](docs/COMMANDS.md), [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md): operating guide and complete accepted CLI syntax
+- [docs/CONFIGURATION.md](docs/CONFIGURATION.md), [docs/CONFIGURATION-REFERENCE.md](docs/CONFIGURATION-REFERENCE.md): settings and generated defaults
+- [docs/SKILLMASTER.md](docs/SKILLMASTER.md), [docs/SKILLMASTER-CATALOG.md](docs/SKILLMASTER-CATALOG.md), [docs/SKILLMASTER-MAINTENANCE.md](docs/SKILLMASTER-MAINTENANCE.md): workflows, complete catalog and maintenance
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): common errors and repair paths
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it fits together
 - [SECURITY.md](SECURITY.md): threat model and guarantees
 - [docs/HOST-COMPATIBILITY.md](docs/HOST-COMPATIBILITY.md): per-agent support and verification
@@ -171,10 +187,17 @@ python3 -m venv .venv && .venv/bin/pip install -e . pytest
 .venv/bin/python -m pytest                       # the whole suite
 .venv/bin/python scripts/generate_plugin.py      # regenerate manifests, hooks, commands, rules
 .venv/bin/python scripts/generate_plugin.py --check
+.venv/bin/python scripts/document_reference.py   # regenerate catalog, CLI and settings references
+.venv/bin/python scripts/document_reference.py --check
 ```
 
 Never edit a generated file by hand: change `scripts/generate_plugin.py` and regenerate.
 
+For generated documentation, change the parser, resolver or catalog source as
+appropriate and run `scripts/document_reference.py`. Preserve the supplied
+Skillmaster resources through the reviewed import process rather than editing
+upstream instruction files to change Parsimony's documentation.
+
 ## Licence
 
-Parsimony's original code is licensed under the GNU Affero General Public License v3.0 or later ([LICENSE](LICENSE)). Code adapted from TokenEconomizer and Token-Saver remains under Apache-2.0, and text adapted from Ponytail under MIT; their licences are in [LICENSES/](LICENSES/) and the details are in [docs/SOURCES_AND_LICENCES.md](docs/SOURCES_AND_LICENCES.md). The combined work's SPDX expression is `AGPL-3.0-or-later AND Apache-2.0 AND MIT`.
+Parsimony's original code is licensed under the GNU Affero General Public License v3.0 or later ([LICENSE](LICENSE)). Code adapted from TokenEconomizer and Token-Saver remains under Apache-2.0, and text adapted from Ponytail under MIT; their licences are in [LICENSES/](LICENSES/) and the details are in [docs/SOURCES_AND_LICENCES.md](docs/SOURCES_AND_LICENCES.md). The optimisation runtime's SPDX expression is `AGPL-3.0-or-later AND Apache-2.0 AND MIT`. The preserved Skillmaster snapshots have incomplete licence provenance, recorded in that document; the runtime's expression does not supply their missing notices or licence grants.
