@@ -69,8 +69,9 @@ def _upstream_defaults(request, monkeypatch):
     no compression in the hook answers. They keep those defaults here, so each still checks the
     behaviour it was written for. Parsimony's own defaults, and how the mechanisms combine, are
     tested under `tests/parsimony/` and `tests/compression/`, which this fixture leaves alone."""
-    path = str(request.node.fspath)
-    if os.sep + "parsimony" + os.sep in path or os.sep + "compression" + os.sep in path:
+    # Match the test bucket, not an ancestor checkout also named "parsimony".
+    path = os.path.relpath(str(request.node.fspath), _TESTS)
+    if path.split(os.sep)[0] in ("parsimony", "compression"):
         return
     from dataclasses import dataclass
     from parsimony.runtime import config

@@ -1132,6 +1132,11 @@ def build_parser():
     def add(name, *aliases):
         return sub.add_parser(name, aliases=list(aliases), parents=[common])
 
+    from ..skillmaster import main as skillmaster_main
+    p = add("skillmaster")
+    p.add_argument("argv", nargs=argparse.REMAINDER)
+    p.set_defaults(fn=lambda args: skillmaster_main(args.argv, cwd=args.cwd))
+
     p = add("run")
     p.add_argument("argv", nargs=argparse.REMAINDER, help="-- <command> [args...]")
     p.set_defaults(fn=cmd_run)

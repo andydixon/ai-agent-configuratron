@@ -19,11 +19,12 @@ test = ["pytest>=7"]
 [project.scripts]
 parsimony = "parsimony.cli:main"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 include = ["parsimony*"]
-
-[tool.setuptools.package-data]
-"*" = ["*.md", "*.json", "py.typed"]
+exclude = ["parsimony.skillmaster.sources*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

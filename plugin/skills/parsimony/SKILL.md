@@ -19,4 +19,8 @@ Parsimony runs inside this agent through its hooks. It never blocks, rewrites or
 
 ## Commands
 
+`parsimony skillmaster search WORDS` finds the imported Skillmaster skills,
+specialist agents, commands and tools. Use the `skillmaster` skill to load a
+selected workflow and its original supporting resources on demand.
+
 `status`, `config`, `mode`, `learn`, `tools`, `loops`, `stats`, `doctor`, `benchmark`, `repos`: as `/parsimony:<name>` on Claude Code and Copilot, `$parsimony:<name>` on Codex, and `parsimony <name>` in a terminal. `/parsimony:review`, `/parsimony:audit` and `/parsimony:debt` are one-shot reports that change nothing.

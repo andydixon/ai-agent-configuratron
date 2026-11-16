@@ -21,7 +21,36 @@ What came from where, and what changed, is in [docs/UPSTREAM-MAP.md](docs/UPSTRE
 - **Failure-loop guard.** A turn stuck repeating the same failure gets one redirect. It never stops your agent; you stay in control.
 - **Diagnostic history** (off by default). Repeated failing test runs show only what changed, with details on request.
 
-Parsimony makes no network calls of its own and sends no telemetry. It makes no model calls unless you turn on `learning=assisted` or `loopguard_judge=on`; both then run through your agent's own CLI and are counted against the session.
+Parsimony's optimisation runtime makes no network calls of its own and sends no telemetry. It makes no model calls unless you turn on `learning=assisted` or `loopguard_judge=on`; both then run through your agent's own CLI and are counted against the session. Optional Skillmaster tools retain their upstream network and state behaviour when explicitly invoked.
+
+## Skillmaster workflows
+
+The local Skillmaster collections are integrated through one searchable catalog:
+357 skills (Andy: 5, ECC: 314, Matt Pocock: 38), 71 specialist agents,
+98 commands, and supporting rules, contexts, hooks and scripts. The complete
+source snapshots travel with the Python package and plugin bundle, preserving
+templates and relative references. They are loaded on demand through the
+`skillmaster` skill, rather than adding hundreds of descriptions to each session.
+
+```sh
+parsimony skillmaster search security --kind skill
+parsimony skillmaster show securityaudit
+parsimony skillmaster show matt:skill:engineering/tdd
+parsimony skillmaster list --kind agent --json
+parsimony skillmaster path ecc:skill:python-patterns
+parsimony skillmaster verify
+parsimony skillmaster ecc -- catalog          # optional: needs Node and ECC dependencies
+```
+
+Use `/parsimony:skillmaster` on Claude Code or `$parsimony:skillmaster` on
+Codex to find and follow a workflow. ECC's original CLI is available explicitly
+through `skillmaster ecc`; individual catalogued scripts through
+`skillmaster exec ID -- ARGS`. These optional tools may require their own
+dependencies, external services or host features. No upstream hooks, MCP
+servers, installers, rule files or auto-updaters are registered automatically.
+
+See [the integration review](docs/SKILLMASTER-INTEGRATION.md) for the source
+inventory, compatibility boundaries, missing source files and licence notices.
 
 ## Install
 
@@ -95,6 +124,7 @@ In Claude Code and Copilot `/parsimony:<command>`; in Codex `$parsimony:<command
 | `review`, `audit`, `debt` | Skills: review a change, audit a repository, list `shortcut:` debt (they change nothing) |
 | `run -- CMD` | Run a command and print its compressed output (terminal and Codex) |
 | `diagnostics show ID` | Details from diagnostic history |
+| `skillmaster` | Search, inspect and use the bundled skills, specialist agents, commands and optional tools |
 | `install`, `uninstall` | See above |
 | `statusline` | One line for a status bar (add it to Claude Code's `statusLine` yourself; plugins cannot) |
 

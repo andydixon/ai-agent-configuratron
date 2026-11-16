@@ -10,6 +10,7 @@ it -- which is what a marketplace install, copying only the plugin directory, ac
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -167,6 +168,13 @@ def _script(path, body):
     os.chmod(path, 0o755)
 
 
+def _python_without_site_packages(tmp_path):
+    """Model a missing core even when the developer installed Parsimony with pip."""
+    path = tmp_path / "isolated-python"
+    _script(path, f'exec {shlex.quote(sys.executable)} -S "$@"')
+    return str(path)
+
+
 def test_on_windows_the_launcher_prefers_python_outside_windowsapps(tmp_path):
     winapps = tmp_path / "Microsoft" / "WindowsApps"
     pybin = tmp_path / "Python" / "bin"
@@ -318,7 +326,7 @@ def test_the_plugin_ships_and_loads_no_benchmark_code():
     shipped = os.path.join(REPO, "parsimony")       # what lib/ links (below)
     assert sorted(n for n in os.listdir(shipped)
                   if os.path.isdir(os.path.join(shipped, n)) and n != "__pycache__") == sorted(
-        MECHANISMS + ("runtime", "policy", "compression"))
+        MECHANISMS + ("runtime", "policy", "compression", "skillmaster"))
     for gone in ("adapters", "mechanisms", "vendor", "facade.py", "workloads.py", "runner.py",
                  "arms.py", "baselines"):
         assert not os.path.exists(os.path.join(shipped, gone)), gone
@@ -335,7 +343,11 @@ def test_the_plugin_ships_and_loads_no_benchmark_code():
 
 def test_the_package_is_stdlib_only_and_never_touches_the_benchmark_harness():
     pkg = os.path.join(REPO, "parsimony")
-    for top, _, files in os.walk(pkg):
+    for top, dirs, files in os.walk(pkg):
+        # Imported Skillmaster trees are optional program resources, not runtime modules.
+        # Keep checking the catalog and bridge themselves for stdlib-only imports.
+        if os.path.relpath(top, pkg) == "skillmaster":
+            dirs[:] = [d for d in dirs if d != "sources"]
         for name in sorted(files):
             # the repository-map generator runs as a subprocess under a Python that has aider;
             # nothing imports it
@@ -445,6 +457,7 @@ def test_a_codex_install_copy_finds_the_core_in_the_marketplace_it_came_from(tmp
     shutil.copytree(PLUGIN, str(copy), symlinks=True,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "lib"))
     (copy / "lib").mkdir()
+    isolated_python = _python_without_site_packages(tmp_path)
 
     def te(source, literal=False):
         # As Codex writes it: a TOML basic string (a JSON string is one), or on Windows, for a
@@ -456,7 +469,8 @@ def test_a_codex_install_copy_finds_the_core_in_the_marketplace_it_came_from(tmp
         return subprocess.run(SH + [str(copy / "scripts" / "parsimony"), "doctor"], capture_output=True,
                               text=True, timeout=60, cwd=str(tmp_path),
                               env=dict(os.environ, PARSIMONY_HOME=str(tmp_path / "h"),
-                                       PARSIMONY_CORE_PATH="", PYTHONPATH=""))
+                                       PARSIMONY_CORE_PATH="", PYTHONPATH="",
+                                       PARSIMONY_PYTHON=isolated_python))
     out = te(REPO)
     assert out.returncode == 0 and "python" in out.stdout, out.stderr[-500:]
     out = te(REPO, literal=True)
@@ -512,6 +526,7 @@ def test_a_claude_install_copy_without_symlinks_finds_the_core_in_its_marketplac
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "lib"))
     (copy / "lib").mkdir()
     (copy / "lib" / "parsimony").write_text("../../parsimony")
+    isolated_python = _python_without_site_packages(tmp_path)
 
     def te(path):
         (home / "plugins" / "known_marketplaces.json").write_text(json.dumps(
@@ -520,7 +535,8 @@ def test_a_claude_install_copy_without_symlinks_finds_the_core_in_its_marketplac
         return subprocess.run(SH + [str(copy / "scripts" / "parsimony"), "doctor"], capture_output=True,
                               text=True, timeout=60, cwd=str(tmp_path),
                               env=dict(os.environ, PARSIMONY_HOME=str(tmp_path / "h"),
-                                       PARSIMONY_CORE_PATH="", PYTHONPATH=""))
+                                       PARSIMONY_CORE_PATH="", PYTHONPATH="",
+                                       PARSIMONY_PYTHON=isolated_python))
     out = te(REPO)
     assert out.returncode == 0 and "python" in out.stdout, out.stderr[-500:]
     out = te(str(tmp_path / "nowhere"))
@@ -609,7 +625,9 @@ def test_codex_sees_no_claude_format_commands_folder():
 
 def _shipped_python():
     for top in ("parsimony", os.path.join("plugin", "scripts"), "scripts"):
-        for root, _dirs, files in os.walk(os.path.join(REPO, top)):
+        for root, dirs, files in os.walk(os.path.join(REPO, top)):
+            if os.path.relpath(root, REPO) == os.path.join("parsimony", "skillmaster"):
+                dirs[:] = [d for d in dirs if d != "sources"]
             for name in sorted(files):
                 if name.endswith(".py"):
                     yield os.path.join(root, name)

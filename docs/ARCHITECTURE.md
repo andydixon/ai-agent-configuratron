@@ -25,8 +25,22 @@ agent ◀──hook JSON (one object; `{}` on any error)────────
 | `parsimony/trace/` | TokenEconomizer | Reading each agent's session logs |
 | `plugin/` | TokenEconomizer `plugin/`, regenerated | Manifests, hook files, launchers, slash commands, Codex skills, shared skills, Pi, opencode and Hermes adapters |
 | `scripts/generate_plugin.py` | new | Writes every manifest, hook file, command and rule file from one specification |
+| `parsimony/skillmaster/` | new catalog and CLI; three preserved Skillmaster snapshots | On-demand workflows, resources and explicit execution of optional upstream tools; never part of hook dispatch |
 
 The mechanisms (`microskills`, `toolprune`, `loopguard`, `trace`) never import the runtime; a test enforces that layering.
+
+Skillmaster's `catalog.json` provides namespaced discovery without importing
+upstream modules. `snapshot.json` records the original bytes, executable flags
+and source findings. Source trees under `skillmaster/sources/` are package data,
+excluded from Python package discovery. `setup.py` enumerates resources so
+upstream dot-directories also ship. The existing bundle builder carries the
+whole package into `plugin/lib/`. The shared `skillmaster` skill is generated
+into Codex's skill directory and exposed to Pi through its package manifest.
+
+Only explicit `skillmaster ecc` or `skillmaster exec` calls launch upstream
+programs. They receive argument arrays, the caller's working repository and
+their own source root. Their dependencies, state and network behaviour remain
+upstream-specific; they do not replace Parsimony's configuration or lifecycle.
 
 ## One hook call
 

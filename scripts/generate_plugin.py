@@ -196,8 +196,10 @@ def manifests():
                                                   hooks="hooks/copilot-hooks.json"),
         "plugin/.cursor-plugin/plugin.json": dict(base, hooks="./hooks/cursor-hooks.json"),
         "plugin/.antigravity-plugin/plugin.json": base,
-        "plugin/package.json": dict(pi, pi={"extensions": ["./pi/parsimony.ts"]}),
-        "package.json": dict(pi, pi={"extensions": ["./plugin/pi/parsimony.ts"]}),
+        "plugin/package.json": dict(pi, pi={"extensions": ["./pi/parsimony.ts"],
+                                          "skills": ["./skills"]}),
+        "package.json": dict(pi, pi={"extensions": ["./plugin/pi/parsimony.ts"],
+                                   "skills": ["./plugin/skills"]}),
         ".claude-plugin/marketplace.json": {
             "name": NAME, "owner": AUTHOR, "description": "Parsimony: " + SUMMARY,
             "plugins": [{"name": NAME, "source": "./plugin", "description": DESCRIPTION}]},

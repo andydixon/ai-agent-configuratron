@@ -8,6 +8,18 @@ What Parsimony does on each agent, and how sure we are. Three levels of evidence
 
 Nothing here is claimed beyond that.
 
+## Skillmaster addition
+
+The `skillmaster` skill uses the same shared skill packaging as Parsimony's
+existing review skills; Codex receives a generated copy. Pi's manifests now
+include the shared skills directory. Other hosts can use the terminal catalog.
+The catalog and standalone plugin bundle are covered by automated checks;
+none of the imported workflows has been verified live across all hosts.
+Upstream instructions may require tools, MCP servers, dependencies or agent
+capabilities absent from a particular host. Specialist agent definitions are
+catalog resources, not automatically registered host agents. Imported hooks
+and host configurations remain inactive.
+
 ## Feature matrix
 
 | Agent | Coding policy | Policy in subagents | Automatic compression | `parsimony run` | Learned facts | Tool pruning | Loop guard | Commands |

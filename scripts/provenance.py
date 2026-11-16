@@ -30,6 +30,7 @@ LABEL = {"TokenEconomizer": "TokenEconomizer (Apache-2.0)",
 
 # (local prefix, upstream, upstream prefix), most specific first.
 PREFIXES = [
+    ("parsimony/skillmaster/", None, None),
     ("parsimony/runtime/", "TokenEconomizer", "tokeneconomizer/plugin/"),
     ("parsimony/compression/audit.py", "token-saver", "scripts/audit_compression.py"),
     ("parsimony/compression/wrap.py", "token-saver", "scripts/wrap.py"),
@@ -133,6 +134,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     rows = []
     for rel in tracked():
+        # Local Skillmaster resources have their own exact, per-source byte inventory.
+        # They must not be mislabelled as new Parsimony code or TokenEconomizer modules.
+        if rel.startswith("parsimony/skillmaster/sources/"):
+            continue
         kind, up, path = classify(args.upstream, rel)
         rows.append({"path": rel, "kind": kind, "upstream": up, "upstream_path": path})
         if args.notices and kind == "modified" and add_notice(rel, up, path):
