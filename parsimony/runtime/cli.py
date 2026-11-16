@@ -37,7 +37,7 @@
                                       learned fact change what the model does, and what does the
                                       deny list save (makes model calls; see plugin/probe.py)
 
-`parsimony facts` and `parsimony untool` are the earlier names of `microskills` and `toolprune`, and still work.
+`parsimony facts` and `parsimony untool` are the earlier names of `learn` and `toolprune`, and still work.
 `--cwd` picks the repository (default: the current directory) and `--host` the agent
 (claude | codex | copilot | pi; default: `PARSIMONY_HOST`, else the agent whose shell runs `parsimony`, else
 claude).
@@ -46,6 +46,7 @@ import argparse
 import glob
 import json
 import os
+import shlex
 import sys
 import time
 
@@ -295,6 +296,12 @@ def cmd_status(args):
 
 
 def cmd_microskills(args):
+    if args.action in ("forget", "unforget"):
+        return _microskills_forget(args)
+    if args.ids:
+        print(f"`learn {args.action}` takes no ids; did you mean `learn forget "
+              f"{' '.join(args.ids)}`?")
+        return 2
     ctx = _ctx(args)
     inj = ctx.store.read("injection.json") or {}
     if ctx.config.microskills == "off":
@@ -313,6 +320,55 @@ def cmd_microskills(args):
         for k, v in sorted(rows):
             print(f"  {v.get('state', '?'):9s} fire={v.get('fire', '?'):>5s} "
                   f"{'INJECTED' if v.get('inject') else '        '} {k}")
+    from parsimony.microskills import forgotten_facts
+    gone = forgotten_facts(ctx.repo.label, os.path.join(ctx.store.base, "mechanisms"))
+    if gone:
+        print("\nforgotten (`learn unforget ID` brings one back):")
+        for k, claim in sorted(gone.items()):
+            print(f"  {k}" + (f"  ({_short(claim)})" if claim else ""))
+    return 0
+
+
+def _short(text, n=80):
+    text = " ".join(str(text).split())
+    return text if len(text) <= n else text[:n - 1] + "\u2026"
+
+
+def _microskills_forget(args):
+    from parsimony.microskills.lifecycle import NO_RECORD
+    undo = args.action == "unforget"
+    if not args.ids:
+        print(f"`learn {args.action}` needs the id of at least one fact; "
+              f"`learn` lists them")
+        return 2
+    ctx = _ctx(args)
+    refused = _refuse_unwritable(ctx.root)
+    if refused:
+        return refused
+    try:
+        done = fold.forget_microskills(ctx, args.ids, undo=undo)
+    except KeyError as e:
+        unknown = e.args[0] if e.args and isinstance(e.args[0], list) else list(e.args)
+        print(f"not changed: no learned fact here has the id {', '.join(unknown)} "
+              f"({ctx.host.name}, {ctx.repo.label}); `learn` lists the ids")
+        return 1
+    except fold.Busy as e:
+        print(f"not changed: {e}; try again in a moment")
+        return 1
+    for fid, changed, claim in done:
+        if changed == NO_RECORD:
+            print(f"no longer forgotten, but nothing to bring back: {fid} had no saved record; "
+                  f"a later fold may learn it again")
+            continue
+        what = (("brought back" if changed else "not forgotten, nothing to bring back") if undo
+                else ("forgotten" if changed else "already forgotten"))
+        print(f"{what}: {fid}" + (f"  ({_short(claim)})" if claim else ""))
+    if any(changed for _, changed, _ in done):
+        print("from the next session, " + (
+            "these facts are kept and injected under the same rules as any other fact" if undo
+            else "these facts are not injected, and are not learned again under the same id "
+                 "or from the same evidence "
+                 "(`learn unforget ID` undoes this)"))
     return 0
 
 
@@ -421,7 +477,7 @@ def _proposal(ctx, unt):
     repository share its evidence, and one of them may have applied the list before another."""
     mine = set(denylist.applied_for(ctx.store, ctx.repo.root, ctx.host.name))
     mine |= set(denylist.kept_for(ctx.store, ctx.repo.root, ctx.host.name))
-    return [t for t in unt.get("proposal", []) if t not in mine]
+    return fold.unprotected(ctx, [t for t in unt.get("proposal", []) if t not in mine])
 
 
 def cmd_toolprune(args):
@@ -741,6 +797,13 @@ def cmd_repos(args):
         if not args.keys or len(args.keys) > 2:
             print("usage: parsimony repos merge KEY [INTO] (keys as `parsimony repos` lists them)")
             return 2
+        # A key names one directory in `repos/`: `.`, `""` or a path would name `repos/`
+        # itself, or somewhere else, and the merge would set all of it aside.
+        bad = [k for k in args.keys if k in ("", ".", "..") or os.path.basename(k) != k
+               or "/" in k or "\\" in k]
+        if bad:
+            print(f"not a state directory key: {bad[0]!r} (keys as `parsimony repos` lists them)")
+            return 2
         src = args.keys[0]
         if not os.path.isdir(os.path.join(repos.repos_dir(root), src)):
             print(f"no state directory {src!r} in {repos.repos_dir(root)}")
@@ -822,6 +885,7 @@ def cmd_doctor(args):
                            "agy" if h == "antigravity" else h)]
     print("agents      " + (', '.join(agents) or 'none of antigravity (agy), claude, codex, '
                              'copilot, grok, hermes, opencode, pi on PATH'))
+    ctx = _ctx(args)
     for h in agents:
         pause = sidecall.paused(h, root)
         if pause:
@@ -833,7 +897,7 @@ def cmd_doctor(args):
         cat = os.path.join(root, "hosts", "claude", "catalog.json")
         print(f"claude      catalog {'present' if os.path.exists(cat) else 'not probed'}")
     if "codex" in agents:
-        trusted = denylist.codex_project_trusted(args.cwd)
+        trusted = denylist.codex_project_trusted(ctx.repo.root)
         if trusted is not None:
             print(f"codex       this project is {'trusted' if trusted else 'NOT trusted'} "
                   f"(an untrusted project's .codex/config.toml is ignored)")
@@ -868,7 +932,6 @@ def cmd_doctor(args):
             pkgs = []
         mine = [p for p in pkgs if "parsimony" in json.dumps(p).lower()]
         print(f"pi          package {'installed: ' + str(mine[0]) if mine else 'not in ' + settings}")
-    ctx = _ctx(args)
     print(f"repository  {ctx.repo.root}: {repos.describe(ctx.repo)}; state {ctx.repo.key}")
     home_git = os.path.join(paths.home_dir(), ".git")
     for path in repos.ignored_git_entries(args.cwd):
@@ -1151,7 +1214,10 @@ def build_parser():
     p.add_argument("--explain", action="store_true",
                    help="briefly explain current settings and saved state (no model calls)")
     p.set_defaults(fn=cmd_status)
-    add("learn", "microskills", "facts").set_defaults(fn=cmd_microskills)
+    p = add("learn", "microskills", "facts")
+    p.add_argument("action", nargs="?", default="show", choices=("show", "forget", "unforget"))
+    p.add_argument("ids", nargs="*", metavar="ID", help="fact IDs, as `parsimony learn` lists them")
+    p.set_defaults(fn=cmd_microskills)
     p = add("tools", "toolprune", "untool")
     p.add_argument("action", nargs="?", default="show",
                    choices=("show", "apply", "restore", "refresh-catalog", "measure",
@@ -1244,7 +1310,45 @@ def _recent_host(cwd):
     return max(seen, key=seen.get) if seen else None
 
 
+def _split_argline(line):
+    """Split on whitespace and quotes as a POSIX shell would, but keep a backslash as typed:
+    on Windows `C:\\Python312\\python.exe` is a path, not two escapes. An unclosed quote
+    raises ValueError."""
+    lex = shlex.shlex(line, posix=True)
+    lex.whitespace_split = True
+    lex.escape = ""
+    lex.commenters = ""
+    return list(lex)
+
+
+def _expand_argline(argv):
+    """`--argline TEXT` stands for TEXT split by `_split_argline`: a host's slash command
+    (Pi's `/parsimony ...`) hands over the line as typed, and a fact id may hold spaces and quotes."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--argline" and i + 1 < len(argv):
+            return argv[:i] + _split_argline(argv[i + 1]) + argv[i + 2:]
+        if a.startswith("--argline="):
+            return argv[:i] + _split_argline(a.split("=", 1)[1]) + argv[i + 1:]
+        if a in ("--host", "--cwd"):
+            i += 2
+        elif a.startswith(("--host=", "--cwd=")):
+            i += 1
+        else:
+            # The subcommand owns everything after it, including arguments to `run`
+            # and Skillmaster tools. Never rewrite a child program's --argline option.
+            break
+    return argv
+
+
 def main(argv=None):
+    try:
+        argv = _expand_argline(argv)
+    except ValueError as e:
+        print(f"parsimony: could not read the arguments: {e}")
+        return 2
     args = build_parser().parse_args(argv)
     if args.host is None:
         args.host = hosts.default_host(recent=_recent_host(args.cwd))

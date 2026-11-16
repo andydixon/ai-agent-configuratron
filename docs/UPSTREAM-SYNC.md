@@ -4,6 +4,18 @@ How to bring improvements from TokenEconomizer, Token-Saver and Ponytail into Pa
 
 ## Before you start
 
+The latest completed review is [UPSTREAM-REVIEW-2026-11-16.md](UPSTREAM-REVIEW-2026-11-16.md).
+For a partial sync, `commit` remains the integrated baseline;
+`inspected_commit` and `partial_sync.applied_patches` record the newer source
+and selected adaptations. Check these before porting the same fix again.
+The source trees used for provenance comparison should be checked out at
+`inspected_commit` when present, otherwise `commit`.
+
+Skillmaster's local source collections are independently inventoried in
+`parsimony/skillmaster/snapshot.json`. This runtime update procedure does not
+refresh, execute or relabel those snapshots. Review them separately with
+`scripts/import_skillmaster.py` and preserve their attribution and resources.
+
 ```sh
 git status                                   # no uncommitted work you would lose
 .venv/bin/python -m pytest -q                # record the baseline: failures before you change anything

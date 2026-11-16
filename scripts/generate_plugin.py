@@ -61,8 +61,10 @@ COMMANDS = {
              "[lite | full | ultra | off | default LEVEL]",
              "A level by itself applies to this session only; `default LEVEL` also saves it "
              "for new sessions. Then follow the policy at the new level.", True),
-    "learn": ("Show the repository facts Parsimony learned and injects at session start",
-              None, "", False),
+    "learn": ("Show, forget or restore the repository facts Parsimony learned",
+              "[show | forget ID ... | unforget ID ...]",
+              "Only forget or unforget facts when the user asked for that action. With no "
+              "arguments, show the learned facts.", True),
     "tools": ("Review the tools Parsimony proposes to leave out of this repository's "
               "sessions, apply the proposal, or give tools back",
               "[show | apply [TOOL ...] | restore [TOOL ...] | refresh-catalog | measure]",

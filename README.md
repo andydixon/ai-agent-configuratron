@@ -114,7 +114,7 @@ In Claude Code and Copilot `/parsimony:<command>`; in Codex `$parsimony:<command
 | `status` | What Parsimony learned for this repository, what it did, what sessions cost |
 | `config` | Show settings, or `set KEY=VALUE` / `unset KEY` (`--global` for every repository) |
 | `mode` | Show or set the policy level; `default LEVEL` saves it |
-| `learn` | The facts learned for this repository |
+| `learn` | Show learned facts; `forget ID ...` retires them, `unforget ID ...` restores them |
 | `tools` | The tool-pruning proposal; `apply`, `restore` |
 | `loops` | What the failure-loop guard saw and did |
 | `stats` | Output compression saved, context injected, redirects |
@@ -129,6 +129,15 @@ In Claude Code and Copilot `/parsimony:<command>`; in Codex `$parsimony:<command
 | `statusline` | One line for a status bar (add it to Claude Code's `statusLine` yourself; plugins cannot) |
 
 `status`, `stats`, `loops` and `repos` take `--json`.
+
+`parsimony learn forget "FACT ID"` removes a fact from future injected context
+and prevents it being learned again under the same ID or from the same recorded
+evidence. `unforget` restores the saved fact. This retires a fact; its saved
+record remains available for restoration and is not erased from disk.
+
+For a container or exported source directory without an origin remote,
+`PARSIMONY_REPO=https://github.com/owner/repo` explicitly shares that
+repository's learned state. An existing origin remote always takes precedence.
 
 ## Configuration
 

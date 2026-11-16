@@ -443,3 +443,22 @@ def test_the_plugin_declares_the_three_events_and_never_pretooluse():
     assert os.access(ROOT / "plugin/scripts/parsimony-hook", os.X_OK)
     # no other agent reads the root hook file: Claude Code's is `hooks/hooks.json`.
     assert "hooks" not in claude
+
+
+def test_write_file_and_edit_file_read_as_write_and_edit(tp, tmp_path):
+    """`write_file` and `edit_file` (with `Path`), the names reported from Antigravity Desktop's
+    transcripts, read as Write and Edit, as agy's own file tools do."""
+    t = Transcript(tp)
+    t.prompt("add a helper")
+    t.call([("write_file", {"Path": "/work/repo/src/helper.py"})], [("ok", {"type": "CODE_ACTION"})])
+    t.call([("edit_file", {"Path": "/work/repo/src/helper.py"})], [("ok", {"type": "CODE_ACTION"})])
+    items, _offset, _last = trace.antigravity_read(str(tp), offset=0, after=-1, final=True)
+    assert [(i["name"], i["args"], i["is_error"]) for i in items if i["kind"] == "tool"] == [
+        ("Write", {"file_path": "/work/repo/src/helper.py"}, False),
+        ("Edit", {"file_path": "/work/repo/src/helper.py"}, False)]
+    work = tmp_path / "w"
+    work.mkdir()
+    path = Antigravity().mechanism_trace(str(tp), str(work))
+    assert [(tool, args) for tool, args, _text, _ok in trace.load_trajectory(path)] == [
+        ("Write", {"file_path": "/work/repo/src/helper.py"}),
+        ("Edit", {"file_path": "/work/repo/src/helper.py"})]

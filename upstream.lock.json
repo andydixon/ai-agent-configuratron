@@ -9,9 +9,253 @@
       "commit_date": "2026-11-08T14:09:30-08:00",
       "version": "0.1.0",
       "licence": "Apache-2.0",
-      "inspected": "2026-11-10",
+      "inspected": "2026-11-16",
       "version_source": "pyproject.toml",
-      "git_describe": "v0.1.0-154-g264e7a7"
+      "git_describe": "v0.1.0-154-g264e7a7",
+      "inspected_commit": "583fff78bf504b59d542f953c31e87d01d02ab42",
+      "inspected_commit_date": "2026-11-15T21:32:02-08:00",
+      "note": "Partial sync: the integrated baseline remains commit; selected adaptations through inspected_commit are recorded in partial_sync and docs/UPSTREAM-REVIEW-2026-11-16.md. Deferred features are not marked integrated.",
+      "partial_sync": {
+        "applied_patches": [
+          {
+            "commit": "25ae385a2a60c1de088b23ded5c2f5ffe744857f",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "c08624195aa43f05764ada72f6dcfe07767f5f25",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "30e07e04553a59d4a366aab16ec91c44eadb3edf",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "1c4e0e215bcda07dd746c0b3152b342cd222518b",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "859bd013f853cf2a6fbf5cd4313853cc0decbd5b",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "dc66f588b51bab126e79e6aecb69f3b9f68c7300",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "13a2c755f5636fbf056a536192ed5c75b63cbc6d",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "783633820f973fb79fc3bbab31b45aa4cac0816c",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "50b4b34d33654d84b19b42a2cbdcc6ce6c98fa1f",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "dce9bed5a6bceb52d3aa7508e399e88a384b24a7",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "85c97cc23a463c821ce650368c839a9572cb1c76",
+            "scope": "malformed_records",
+            "status": "adapted"
+          },
+          {
+            "commit": "f269110e32e90a8cb9f31091321da9d825e168ed",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "d6161d595d7bd94b7518c2f705910da81ee96b44",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "62753bf76d1d1702bfe8e1f3ba660831c66760f3",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "0bf1e9fa818f9e4197759d3677c2e9cb6ab7ac65",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "441cb5f2c624f48db2958938327417ab0ba2c444",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "6d26afa716fba69d7b65c3ef7ed6eb6d606e75c5",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "50e486e1edfadac5e6616667c669781a3a6df414",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "f3f47e8c4ddd55bec36e466a0fbd0d04ab9aad2c",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "8270f780dbc3ccf87af0a4c6455687d4120bbda8",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "e971edc0dd93b45f5bd0825fd46b300e22385a4d",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "66942914c350789a5bf2bddcc6a2d19e41e2b1f3",
+            "scope": "loopguard_command_recognition",
+            "status": "adapted"
+          },
+          {
+            "commit": "bef15b2eae31f330bca0267c8432486f5e1e8b8a",
+            "scope": "repository_identity_and_keys",
+            "status": "adapted"
+          },
+          {
+            "commit": "d0e9abbcb261e4047733db04f6f747760b6bc8b6",
+            "scope": "repository_identity_and_keys",
+            "status": "adapted"
+          },
+          {
+            "commit": "805d709a5f48a5b4164025c90620ac9593f09ad2",
+            "scope": "repository_identity_and_keys",
+            "status": "adapted"
+          },
+          {
+            "commit": "d8c50930e89c5074a0b8d5adb9ed960e106563bf",
+            "scope": "repository_identity_and_keys",
+            "status": "adapted"
+          },
+          {
+            "commit": "9327a6f96c29d33c6cecf2b86d116dabfe9510e2",
+            "scope": "repository_identity_and_keys",
+            "status": "adapted"
+          },
+          {
+            "commit": "fef0fbfcef592b4a594af90ffaec75c85dffa977",
+            "scope": "protected_capabilities",
+            "status": "adapted"
+          },
+          {
+            "commit": "d42c5964e33877c52d80ec46008482328ed61407",
+            "scope": "protected_capabilities",
+            "status": "adapted"
+          },
+          {
+            "commit": "4b8f34e15285071b7e25d6852ff1c4bafd42ff50",
+            "scope": "lock_pruning",
+            "status": "adapted"
+          },
+          {
+            "commit": "35e9891aa8483aac2f2f7e90821d16c19cc2e5f7",
+            "scope": "fact_retirement_and_learning",
+            "status": "adapted"
+          },
+          {
+            "commit": "3c02c59301a4fd3407499060844989162b51cba2",
+            "scope": "fact_retirement_and_learning",
+            "status": "adapted"
+          },
+          {
+            "commit": "b080cec3e7f6a83d1f7a0c83c8f7db4483fb5823",
+            "scope": "fact_retirement_and_learning",
+            "status": "adapted"
+          },
+          {
+            "commit": "54f1952f24d1874a3629a458a3c73975bdb00c28",
+            "scope": "fact_retirement_and_learning",
+            "status": "adapted"
+          },
+          {
+            "commit": "c7e759ebbdb88e9711c867339dcd19ba5884db21",
+            "scope": "fact_retirement_and_learning",
+            "status": "adapted"
+          },
+          {
+            "commit": "9a7ff115648b37c49149b8b055033fae38b3b24d",
+            "scope": "usage_and_claude_cache_weights",
+            "status": "adapted"
+          },
+          {
+            "commit": "9f3098d0d244ce8024c4b8e6558652f54cd77cdd",
+            "scope": "usage_and_claude_cache_weights",
+            "status": "adapted"
+          },
+          {
+            "commit": "1eddf068e2171e99e33926b0fe87d4dce35bfd71",
+            "scope": "usage_and_claude_cache_weights",
+            "status": "adapted"
+          },
+          {
+            "commit": "faff3b813ec07848237b3715d207e1e286e39837",
+            "scope": "usage_and_claude_cache_weights",
+            "status": "adapted"
+          },
+          {
+            "commit": "62fbf9d8e884c00600f4f0422cc4b84f4a6d730c",
+            "scope": "usage_and_claude_cache_weights",
+            "status": "adapted"
+          },
+          {
+            "commit": "ad42bfb8bdeb7b624a15c4ed43994414769ef7b0",
+            "scope": "posix_python_selection_and_arguments",
+            "status": "adapted"
+          },
+          {
+            "commit": "f60e19ab77d7e157138071d43e0e3b91633fb2c6",
+            "scope": "posix_python_selection_and_arguments",
+            "status": "adapted"
+          },
+          {
+            "commit": "ee0a73275729abf30842879c7525fc5405d5d2e4",
+            "scope": "posix_python_selection_and_arguments",
+            "status": "adapted"
+          },
+          {
+            "commit": "48d61512827991e0c3e7fcdec27edcee9a139c56",
+            "scope": "posix_python_selection_and_arguments",
+            "status": "adapted"
+          },
+          {
+            "commit": "19d7895c1950d7a72514c04ab689a0d66f20a1f4",
+            "scope": "antigravity_desktop_tool_names",
+            "status": "adapted"
+          }
+        ],
+        "deferred": [
+          "Factory Droid host and history support",
+          "Apple Foundation Models side calls and per-host paid model/effort settings",
+          "Native Windows Copilot and Antigravity launcher additions",
+          "New non-Claude pricing table entries"
+        ],
+        "parsimony_adjustments": [
+          "Keep existing defaults, permission decisions and one dispatcher",
+          "Restrict --argline expansion to the global option prefix; forward child arguments verbatim",
+          "Expose fact retirement as learn forget/unforget with the old aliases preserved"
+        ],
+        "report": "docs/UPSTREAM-REVIEW-2026-11-16.md"
+      }
     },
     "ponytail": {
       "url": "https://github.com/DietrichGebert/ponytail",
@@ -20,9 +264,10 @@
       "commit_date": "2026-10-29T12:59:31+01:00",
       "version": "5.3.3",
       "licence": "MIT",
-      "inspected": "2026-11-10",
+      "inspected": "2026-11-16",
       "version_source": "package.json",
-      "git_describe": "v5.3.3-1-g96608e0"
+      "git_describe": "v5.3.3-1-g96608e0",
+      "inspected_commit": "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846"
     },
     "token-saver": {
       "url": "https://github.com/ppgranger/token-saver",
@@ -31,10 +276,11 @@
       "commit_date": "2026-11-05T20:25:06+01:00",
       "version": "3.0.1",
       "licence": "Apache-2.0",
-      "inspected": "2026-11-10",
+      "inspected": "2026-11-16",
       "version_source": "src/__init__.py __version__",
       "git_describe": "v1.3.1-139-gbc05857",
-      "note": "Tags v2.x/v3.x exist but are not ancestors of main as fetched; `git describe` on main reaches v1.3.1. The version recorded is the one main's own source declares."
+      "note": "Tags v2.x/v3.x exist but are not ancestors of main as fetched; `git describe` on main reaches v1.3.1. The version recorded is the one main's own source declares.",
+      "inspected_commit": "bc058577e6e0c6581525f63e3bde963db4229130"
     }
   }
 }

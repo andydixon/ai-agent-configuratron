@@ -226,7 +226,8 @@ export default function parsimony(pi: ExtensionAPI) {
   pi.registerCommand("parsimony", {
     description: "Parsimony: status | microskills | config | repos (what it learned here, what it did)",
     handler: async (args, ctx) => {
-      const argv = (args || "status").trim().split(/\s+/).filter(Boolean);
+      // The CLI preserves quoted fact IDs and Windows paths in the original argument line.
+      const argv = ["--argline", (args || "").trim() || "status"];
       // The session id lets `parsimony status` say when this session is recorded under the repository
       // it started in rather than the one `ctx.cwd` is in now.
       const out = await run("parsimony", ["--host", "pi", "--cwd", ctx.cwd, ...argv], "", ctx.mode, {

@@ -84,6 +84,14 @@ errors.log                  tracebacks from hooks that failed open
 
 A repository is identified by its git remote, or by its path when it has none, so a clone in two places shares what is learned.
 
+`PARSIMONY_REPO` can supply the remote identity of an exported directory or a
+checkout without an origin; it never overrides an existing origin. Learned
+facts can be retired with `learn forget` and restored with `learn unforget`.
+The saved mechanism state gains an optional `forgotten` dictionary; older
+state without it remains readable. Fact writes use an atomic replacement.
+Forgetting holds the existing mechanisms lock and refreshes cached injection
+text. It preserves the saved record for restoration rather than deleting it.
+
 ## Hosts
 
 Each agent differs in events, payload shapes, what a hook answer can do, and how commands are exposed. `runtime/hosts.py` holds one adapter per agent; the matrix of what works where is in [HOST-COMPATIBILITY.md](HOST-COMPATIBILITY.md). Packaging for all of them comes from `scripts/generate_plugin.py`: change the specification there, regenerate, and `--check` in the tests catches drift.

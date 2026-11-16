@@ -69,4 +69,13 @@ Token-Saver compressed Antigravity output in an `AfterTool` hook by answering `d
 
 ## Platforms
 
+The 2026-11-16 maintenance pass exercised host protocol and packaging tests
+on macOS with Python 3.12.16 and Node 24.22.1. POSIX launchers now probe for
+Python 3.10 or newer, skip unusable shims, and honour `PARSIMONY_PYTHON`.
+Codex worktree trust follows its main checkout unless the worktree has its
+own trust entry. Antigravity's existing transcript reader recognises Desktop
+`write_file` and `edit_file` names. These are automated checks; no additional
+live agent sessions or native Windows validation were performed. Factory
+Droid support and upstream's new native Windows launchers remain deferred.
+
 Linux and macOS. Windows works on Claude Code, Codex (through `commandWindows`), Copilot CLI and Pi with Git for Windows' `sh`, as inherited from TokenEconomizer; Cursor and Antigravity run hook commands through PowerShell or `cmd` and are not supported on Windows.

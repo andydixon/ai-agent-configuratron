@@ -35,6 +35,15 @@ Neither Apache-licensed project ships a `NOTICE` file or names a copyright holde
 
 ## Parsimony's licence
 
+The 16 November 2026 runtime review adapted selected TokenEconomizer patches
+through `583fff78bf504b59d542f953c31e87d01d02ab42`. The original integrated
+baseline stays pinned because additional upstream features were deferred;
+`upstream.lock.json` records each selected source patch and the inspected
+heads. Ponytail and Token-Saver had no newer main commits. No change to the
+three runtime upstreams' licence or dependency declarations was found.
+The applied and deferred changes are described in
+[UPSTREAM-REVIEW-2026-11-16.md](UPSTREAM-REVIEW-2026-11-16.md).
+
 Code and text written for Parsimony are licensed under the **GNU Affero General Public License v3.0 or later** ([LICENSE](../LICENSE)). The combined work is described by the SPDX expression `AGPL-3.0-or-later AND Apache-2.0 AND MIT`, which is the `license` in `pyproject.toml` and every plugin manifest.
 
 **Compatibility.** Apache-2.0 code may be included in a work distributed under GPLv3-family licences: the Free Software Foundation lists Apache-2.0 as compatible with GPLv3, and the AGPLv3 is GPLv3 with an added network-use clause (§13). MIT is compatible with both. The adapted files keep their original licences, and their obligations are met as below. The network clause matters only to someone who offers a modified Parsimony to users over a network. Parsimony itself runs locally and serves no network users.

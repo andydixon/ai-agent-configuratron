@@ -65,6 +65,15 @@ How to read it:
 
 One headless Claude Code 2.1.322 session (Haiku), described in [HOST-COMPATIBILITY.md](HOST-COMPATIBILITY.md). A real `git diff --stat` of 6,837 characters reached the model as 66 characters plus the footer, with the policy in context.
 
+## Maintenance recheck
+
+Rechecked on 2026-11-16 after the Skillmaster integration and selected runtime
+upstream fixes. All 22 compression fixture percentages above are unchanged.
+`scripts/compare.py` reproduced every value in the five-arm table, including
+Parsimony's 817 tokens of policy context and 14,416 tokens of command output
+(19 of 22 replacements). These figures do not measure the on-demand
+Skillmaster workflow content or host skill-discovery metadata.
+
 ## Not measured
 
 - **Whether the coding policy makes changes smaller and still correct.** That needs agent runs on a task suite, with each arm and a correctness check. Ponytail publishes its own results; Parsimony has not reproduced them, and they are not quoted here.

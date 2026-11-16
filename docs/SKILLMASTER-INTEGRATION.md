@@ -96,3 +96,12 @@ path traversal rejection, script argument/environment handling, missing
 optional runtimes and a plugin bundle running without the checkout beside it.
 See the final validation record for executed results; no new live host
 compatibility is implied by the imported source trees.
+
+Validation completed on 16 November 2026: the integration baseline passed
+2,400 tests with 28 skipped; the subsequent runtime maintenance pass passed
+2,636 tests with 28 skipped. All 4,875 source hashes match both the local
+snapshots and packaged wheel. The separate wheel installation and plugin
+bundle can read the catalog without the source checkout. ECC help and
+catalog profiles were exercised on Node 24.22.1. No additional live host or
+external service compatibility is claimed. The runtime maintenance results
+are in [UPSTREAM-REVIEW-2026-11-16.md](UPSTREAM-REVIEW-2026-11-16.md).

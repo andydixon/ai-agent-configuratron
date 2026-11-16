@@ -4,6 +4,12 @@
 
 ## Your role
 
+Before comparing upstreams, check `upstream.lock.json` for a partial sync:
+`commit` is the integrated baseline and `inspected_commit` may be newer.
+Respect `partial_sync.applied_patches` and its deferred list. The separate
+Skillmaster resource snapshots are not part of this runtime sync; do not
+execute their hooks or replace them with runtime provenance output.
+
 You are maintaining Parsimony, a unified AI coding-agent optimisation plugin derived from three open-source projects.
 
 Your task is to inspect new upstream development, identify worthwhile improvements, integrate them into Parsimony's existing architecture, and verify the result.
@@ -36,6 +42,7 @@ You need nothing beyond this prompt and the repository to do this work. The esse
 | `parsimony/{microskills,toolprune,loopguard,trace}/` | Learned facts, tool pruning, loop guard, session-log readers | TokenEconomizer |
 | `parsimony/compression/` | Compression engine, processors, Delta diagnostic history; `posthoc.py` is Parsimony's own | Token-Saver `src/`, `scripts/wrap.py`, `scripts/audit_compression.py` |
 | `parsimony/policy/` | `POLICY.md` (the master coding policy), level filter and mode commands, rule files | Ponytail `skills/ponytail/`, `hooks/` |
+| `parsimony/skillmaster/` | Local catalog and explicit optional tool bridge; frozen `sources/` are resource data with separate per-file hashes and attribution, never automatic hooks | Andy's Skill Pack, ECC, Matt Pocock local snapshots |
 | `plugin/` | What agents load. Manifests, hook files, slash commands and Codex skills are **generated**; launchers, adapters and `plugin/skills/` are hand-written | TokenEconomizer `plugin/`, Ponytail skills |
 | `scripts/generate_plugin.py` | The one specification for all packaging; `--check` detects drift | new |
 | `scripts/provenance.py` | Maps every file to its upstream file; adds Apache §4(b) notices | new |

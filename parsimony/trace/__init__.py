@@ -1,3 +1,4 @@
+# Modified for Parsimony: adapted from TokenEconomizer (Apache-2.0) tokeneconomizer/trace/__init__.py; see docs/SOURCES_AND_LICENCES.md.
 """Reading agent session logs: the one place that knows each agent's file format.
 
 Every mechanism reads a finished session through this package, so the format knowledge lives
