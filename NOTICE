@@ -14,3 +14,10 @@ This product includes software adapted from:
 
 Files adapted from these projects were modified for Parsimony; see
 docs/SOURCES_AND_LICENCES.md and docs/UPSTREAM-MAP.md.
+Skillmaster local snapshot additions:
+  Andy's Skill Pack (codex-skills-main), ECC 2.2.3 (Affaan Mustafa and
+  contributors), and mattpocock-skills 1.3.2 (Matt Pocock and contributors).
+  Supplied source snapshots and their nested notices are preserved under
+  parsimony/skillmaster/sources/. Top-level licence files were absent from
+  all three supplied snapshots; Andy's licence declaration was also absent.
+  See docs/SOURCES_AND_LICENCES.md and docs/SKILLMASTER-INTEGRATION.md.

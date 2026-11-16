@@ -1,6 +1,27 @@
 # Sources and licences
 
-Parsimony is a derivative work of three open-source projects. This document records what each contributed, under which licence, and how Parsimony meets each licence's conditions. The per-file detail is in [UPSTREAM-MAP.md](UPSTREAM-MAP.md); the exact revisions are in [`upstream.lock.json`](../upstream.lock.json).
+Parsimony's optimisation runtime is a derivative work of three open-source projects. It also includes local Skillmaster source snapshots, described below. This document records what each contributed, under which licence, and how Parsimony meets each licence's conditions. The runtime's per-file detail is in [UPSTREAM-MAP.md](UPSTREAM-MAP.md); its exact revisions are in [`upstream.lock.json`](../upstream.lock.json).
+
+## Local Skillmaster snapshots
+
+`parsimony/skillmaster/sources/` preserves the supplied `../Skillmaster`
+collections. ECC's `package.json` declares MIT, version 2.2.3; Matt Pocock's
+declares MIT, version 1.3.2. Andy's supplied collection has no licence
+declaration. None of the three supplied roots contains a licence text or Git
+revision metadata. Nested licence files are retained verbatim. These snapshots
+have **incomplete licence provenance**; the combined runtime's existing SPDX
+expression does not establish a licence grant for every imported file.
+Obtain the missing notices and Andy's licence grant before redistributing
+these collections. No licence text or copyright holder has been invented.
+
+The per-file SHA-256 inventory and source findings are in
+[`snapshot.json`](../parsimony/skillmaster/snapshot.json). The import process
+materialises the internal `skills-main/AGENTS.md` link to its original content
+and excludes filesystem metadata, dependency installations and bytecode.
+It otherwise retains source content, including existing attribution and
+licences. [SKILLMASTER-INTEGRATION.md](SKILLMASTER-INTEGRATION.md) records
+the integration boundaries. This is a local snapshot import, not a claim
+that these collections were fetched from or compared against GitHub.
 
 ## Upstream sources
 
@@ -34,7 +55,7 @@ Code and text written for Parsimony are licensed under the **GNU Affero General 
 
 Nothing else from the upstream repositories ships in Parsimony: not TokenEconomizer's `experiments/`, not Token-Saver's installers, updater or platform hooks, and not Ponytail's JavaScript hooks, benchmark data, images or translations.
 
-Parsimony has no third-party runtime dependencies. Its tests use `pytest` (MIT).
+Parsimony's optimisation runtime and Skillmaster catalog have no third-party runtime dependencies. Optional imported tools have their own dependencies, documented in the preserved source manifests. Its tests use `pytest` (MIT).
 
 ## Keeping this accurate
 
